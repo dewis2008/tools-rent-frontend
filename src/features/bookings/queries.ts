@@ -2,7 +2,7 @@ import "server-only";
 
 import { notFound } from "next/navigation";
 
-import { requireCustomer } from "@/features/auth/queries";
+import { requireCustomer, requireVendor } from "@/features/auth/queries";
 import {
   getBooking,
   listBookings,
@@ -43,4 +43,26 @@ export async function getCustomerDashboardData() {
   ]);
 
   return { active, completed, pending, recent };
+}
+
+export async function getVendorBookings(
+  parameters: BookingListParameters = {},
+) {
+  await requireVendor();
+
+  return listBookings(parameters);
+}
+
+export async function getVendorBooking(id: string) {
+  await requireVendor();
+
+  try {
+    return await getBooking(id);
+  } catch (error) {
+    if (error instanceof LaravelApiError && [403, 404].includes(error.status)) {
+      notFound();
+    }
+
+    throw error;
+  }
 }

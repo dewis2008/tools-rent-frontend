@@ -1,4 +1,5 @@
 import {
+  CalendarRange,
   CircleGauge,
   LogOut,
   PackageOpen,
@@ -14,6 +15,7 @@ import { en } from "@/i18n/messages/en";
 
 const navigation = [
   { href: "/vendor", icon: CircleGauge, label: en.navigation.dashboard },
+  { href: "/vendor/bookings", icon: CalendarRange, label: en.navigation.rentals },
   { href: "/vendor/tools", icon: PackageOpen, label: en.navigation.inventory },
   { href: "/tools", icon: Search, label: en.common.browseTools },
 ];
@@ -85,6 +87,14 @@ export function WorkspaceShell({
                 variant="ghost"
               >
                 <CircleGauge />
+              </Button>
+              <Button
+                aria-label={en.navigation.rentals}
+                render={<Link href="/vendor/bookings" />}
+                size="icon"
+                variant="ghost"
+              >
+                <CalendarRange />
               </Button>
               <Button
                 aria-label={en.navigation.inventory}

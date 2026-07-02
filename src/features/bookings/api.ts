@@ -125,3 +125,16 @@ export async function createBooking(input: BookingRequestInput): Promise<Booking
 
   return parseApiPayload(bookingSchema, payload, "booking");
 }
+
+export async function updateBookingStatus(
+  id: string,
+  status: Extract<Booking["status"], "active" | "cancelled" | "completed">,
+): Promise<Booking> {
+  const path = `${getServerEnv().LARAVEL_BOOKINGS_PATH}/${encodeURIComponent(id)}`;
+  const payload = await laravelRequest<unknown>(path, {
+    body: JSON.stringify({ status }),
+    method: "PATCH",
+  });
+
+  return parseApiPayload(bookingSchema, payload, "updated booking");
+}

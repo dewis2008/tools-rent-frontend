@@ -30,7 +30,9 @@ src/
 - `/tools` is the public, server-filtered equipment catalog.
 - `/tools/[id]` contains the public gallery, pricing, pickup context and live
   availability check.
-- `/vendor` and `/vendor/tools` are authenticated vendor operations routes.
+- `/vendor`, `/vendor/tools`, and `/vendor/bookings` are authenticated vendor
+  operations routes. Vendor booking details expose only lifecycle transitions
+  currently allowed by the booking window and backend state machine.
 - `/account`, `/account/bookings`, and `/account/bookings/[id]` are
   authenticated customer rental routes. Pending bookings continue through
   `/account/bookings/[id]/checkout`; Stripe redirects to

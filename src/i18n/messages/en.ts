@@ -254,6 +254,31 @@ export const en = {
     onboardingTitle: "Set up your rental desk.",
     profilePending:
       "Business verification is pending. You can return here after approval.",
+    rentals: {
+      actionFailed: "The booking could not be updated.",
+      actionSuccess: "Booking status updated.",
+      activeHelp: "Confirm handover when the rental window has started.",
+      awaitPayment: "Waiting for the customer to complete payment.",
+      awaitReturn: "Completion unlocks after the scheduled return time.",
+      awaitStart: "Handover unlocks when the rental window starts.",
+      cancel: "Cancel booking",
+      cancelHelp:
+        "Cancelling a paid booking starts the configured refund workflow.",
+      complete: "Complete rental",
+      completeHelp: "Completion becomes available after the scheduled return time.",
+      contact: "Customer contact",
+      customer: "Customer",
+      empty: "No rentals match the current filters.",
+      eyebrow: "Rental operations",
+      handover: "Mark as handed over",
+      history: "Booking timeline",
+      payout: "Vendor payout",
+      recordClosed: "This rental record is closed and requires no further action.",
+      searchPlaceholder: "Booking, tool, customer…",
+      title: "Rental desk",
+      update: "Update booking",
+      updating: "Updating booking…",
+    },
   },
   about: {
     availabilityDetail:
