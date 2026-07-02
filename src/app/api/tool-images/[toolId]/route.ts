@@ -1,14 +1,10 @@
 import { NextResponse } from "next/server";
 
+import { getServerEnv } from "@/config/env";
 import { LaravelApiError, laravelFetch } from "@/lib/server/laravel";
 
 function upstreamImagePath(toolId: string): string {
-  const template =
-    process.env.LARAVEL_TOOL_IMAGE_PATH ?? "/api/tools/:id/image";
-
-  if (!template.includes(":id")) {
-    throw new Error("LARAVEL_TOOL_IMAGE_PATH must contain an :id placeholder.");
-  }
+  const template = getServerEnv().LARAVEL_TOOL_IMAGE_PATH;
 
   return template.replace(":id", encodeURIComponent(toolId));
 }

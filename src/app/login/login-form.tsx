@@ -8,9 +8,10 @@ import { useForm } from "react-hook-form";
 import { loginAction } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 import { loginSchema, type LoginInput } from "@/features/auth/schema";
+import { en } from "@/i18n/messages/en";
 
 const inputClassName =
-  "mt-2 h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none transition focus:border-stone-700 focus:ring-3 focus:ring-stone-900/10 aria-invalid:border-red-600";
+  "mt-1.5 h-10 w-full rounded-sm border border-charcoal/30 bg-bone-light px-3 text-sm outline-none transition focus:border-charcoal focus:ring-2 focus:ring-amber/35 aria-invalid:border-destructive aria-invalid:ring-destructive/15";
 
 export function LoginForm() {
   const router = useRouter();
@@ -52,10 +53,10 @@ export function LoginForm() {
   });
 
   return (
-    <form className="mt-8 space-y-5" noValidate onSubmit={onSubmit}>
+    <form className="mt-7 space-y-4" noValidate onSubmit={onSubmit}>
       <div>
-        <label className="text-sm font-medium text-stone-800" htmlFor="email">
-          Email
+        <label className="text-xs font-semibold text-charcoal" htmlFor="email">
+          {en.login.email}
         </label>
         <input
           {...register("email")}
@@ -68,7 +69,7 @@ export function LoginForm() {
           type="email"
         />
         {errors.email ? (
-          <p className="mt-1.5 text-sm text-red-700" id="email-error">
+          <p className="mt-1.5 text-xs text-destructive" id="email-error">
             {errors.email.message}
           </p>
         ) : null}
@@ -76,10 +77,10 @@ export function LoginForm() {
 
       <div>
         <label
-          className="text-sm font-medium text-stone-800"
+          className="text-xs font-semibold text-charcoal"
           htmlFor="password"
         >
-          Password
+          {en.login.password}
         </label>
         <input
           {...register("password")}
@@ -91,20 +92,23 @@ export function LoginForm() {
           type="password"
         />
         {errors.password ? (
-          <p className="mt-1.5 text-sm text-red-700" id="password-error">
+          <p className="mt-1.5 text-xs text-destructive" id="password-error">
             {errors.password.message}
           </p>
         ) : null}
       </div>
 
       {formError ? (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800" role="alert">
+        <p
+          className="border border-destructive/35 bg-destructive/8 p-3 text-xs text-destructive"
+          role="alert"
+        >
           {formError}
         </p>
       ) : null}
 
-      <Button className="h-11 w-full" disabled={isPending} type="submit">
-        {isPending ? "Signing in…" : "Sign in"}
+      <Button className="h-10 w-full" disabled={isPending} type="submit">
+        {isPending ? en.login.pending : en.common.signIn}
       </Button>
     </form>
   );
