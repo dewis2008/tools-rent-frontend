@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Layers3, Route, Sparkles } from "lucide-react";
+import { ArrowRight, Cookie, Server, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
 const features = [
-  { icon: Route, label: "App Router" },
-  { icon: Layers3, label: "TypeScript" },
-  { icon: Sparkles, label: "shadcn/ui" },
+  { icon: Server, label: "Server-first reads" },
+  { icon: Cookie, label: "HTTP-only session" },
+  { icon: ShieldCheck, label: "Private image proxy" },
 ];
 
 export default function Home() {
@@ -19,30 +19,26 @@ export default function Home() {
         </p>
 
         <h1 className="max-w-4xl text-5xl font-semibold leading-[0.95] tracking-[-0.055em] sm:text-7xl lg:text-8xl">
-          Ready for the thing you actually want to build.
+          Rent the right tool. Keep the work moving.
         </h1>
 
         <p className="mt-8 max-w-xl text-lg leading-8 text-stone-600">
-          A lean Next.js starter with typed routes, Tailwind CSS, and shadcn/ui
-          already wired together.
+          A secure server-first rental workspace backed by Laravel Sanctum and
+          ready for Stripe checkout.
         </p>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <Button size="lg" render={<Link href="/about" />}>
-            Test the router <ArrowRight data-icon="inline-end" />
+          <Button size="lg" render={<Link href="/login" />}>
+            Sign in <ArrowRight data-icon="inline-end" />
           </Button>
           <Button
             size="lg"
             variant="outline"
             render={
-              <a
-                href="https://ui.shadcn.com/docs/components"
-                target="_blank"
-                rel="noreferrer"
-              />
+              <Link href="/tools" />
             }
           >
-            Browse components
+            View tools
           </Button>
         </div>
 

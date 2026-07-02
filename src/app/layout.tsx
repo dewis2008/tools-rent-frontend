@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Next + shadcn Starter",
-  description: "A Next.js, TypeScript, Tailwind CSS, and shadcn/ui starter.",
+  title: "Tools Rent",
+  description: "Find and rent the right tools for the job.",
 };
 
 export default function RootLayout({
