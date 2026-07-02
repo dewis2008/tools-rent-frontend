@@ -9,6 +9,8 @@ import { publicEnv } from "@/config/public-env";
 const publishableKey = publicEnv.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripe = publishableKey ? loadStripe(publishableKey) : null;
 
+export const stripeIsConfigured = Boolean(publishableKey);
+
 export function StripeElementsProvider({
   children,
   clientSecret,
@@ -21,7 +23,27 @@ export function StripeElementsProvider({
   }
 
   return (
-    <Elements options={{ clientSecret }} stripe={stripe}>
+    <Elements
+      options={{
+        appearance: {
+          labels: "above",
+          theme: "stripe",
+          variables: {
+            borderRadius: "2px",
+            colorBackground: "#f7f2e8",
+            colorDanger: "#a54334",
+            colorPrimary: "#d99000",
+            colorText: "#252925",
+            colorTextSecondary: "#696d66",
+            fontFamily: "Geist, sans-serif",
+            spacingUnit: "4px",
+          },
+        },
+        clientSecret,
+        loader: "auto",
+      }}
+      stripe={stripe}
+    >
       {children}
     </Elements>
   );

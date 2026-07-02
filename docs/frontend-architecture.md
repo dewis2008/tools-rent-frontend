@@ -32,7 +32,10 @@ src/
   availability check.
 - `/vendor` and `/vendor/tools` are authenticated vendor operations routes.
 - `/account`, `/account/bookings`, and `/account/bookings/[id]` are
-  authenticated customer rental routes.
+  authenticated customer rental routes. Pending bookings continue through
+  `/account/bookings/[id]/checkout`; Stripe redirects to
+  `/account/bookings/[id]/payment-return`, where webhook-backed payment state
+  is presented without trusting URL parameters.
 - `/api/tool-images/[toolId]` retains its legacy segment name but receives an
   image-resource ID, streaming public or authorized private image resources
   without exposing Laravel credentials to browser JavaScript.

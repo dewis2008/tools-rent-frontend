@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getServerEnv } from "@/config/env";
 import { userSchema } from "@/features/auth/api";
 import { bookingRequestSchema, type BookingRequestInput } from "@/features/bookings/schema";
+import { paymentSchema } from "@/features/payments/api";
 import { toolSchema } from "@/features/tools/api";
 import { vendorSchema } from "@/features/vendors/api";
 import { parseApiPayload } from "@/lib/server/api-contract";
@@ -17,22 +18,6 @@ const moneySchema = z
   .union([z.string(), z.number()])
   .transform(Number)
   .pipe(z.number().finite().nonnegative());
-
-const paymentSchema = z.object({
-  id: identifierSchema,
-  status: z.enum([
-    "pending",
-    "paid",
-    "failed",
-    "refund_pending",
-    "refund_failed",
-    "refunded",
-  ]),
-  provider: z.string(),
-  amount: moneySchema,
-  currency: z.string(),
-  paid_at: z.string().nullish(),
-});
 
 const lockCodeSchema = z.object({
   id: identifierSchema,

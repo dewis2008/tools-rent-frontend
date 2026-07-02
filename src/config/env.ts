@@ -21,6 +21,7 @@ export const serverEnvSchema = z.object({
   LARAVEL_LOGOUT_PATH: relativePath.default("/api/v1/auth/logout"),
   LARAVEL_ME_PATH: relativePath.default("/api/v1/auth/me"),
   LARAVEL_BOOKINGS_PATH: relativePath.default("/api/v1/bookings"),
+  LARAVEL_PAYMENTS_PATH: relativePath.default("/api/v1/payments"),
   LARAVEL_TOOLS_PATH: relativePath.default("/api/v1/tools"),
   LARAVEL_CATEGORIES_PATH: relativePath.default("/api/v1/categories"),
   LARAVEL_VENDORS_PATH: relativePath.default("/api/v1/vendors"),

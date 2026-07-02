@@ -18,6 +18,7 @@ describe("parseServerEnv", () => {
       LARAVEL_LOGIN_PATH: "/api/v1/auth/login",
       LARAVEL_LOGOUT_PATH: "/api/v1/auth/logout",
       LARAVEL_ME_PATH: "/api/v1/auth/me",
+      LARAVEL_PAYMENTS_PATH: "/api/v1/payments",
       LARAVEL_REGISTER_PATH: "/api/v1/auth/register",
       LARAVEL_TOOL_IMAGE_PATH: "/api/v1/tool-images/:id/file",
       LARAVEL_TOOLS_PATH: "/api/v1/tools",

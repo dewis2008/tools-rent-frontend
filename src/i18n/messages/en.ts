@@ -126,6 +126,41 @@ export const en = {
     checkoutNote:
       "This reservation remains pending until payment is completed. Pending reservations expire automatically.",
   },
+  checkout: {
+    backToBooking: "Back to booking",
+    cardDetails: "Payment details",
+    completePayment: "Pay securely",
+    configurationMissing:
+      "Stripe checkout is not configured for this environment. Add the publishable and secret keys to enable payments.",
+    eyebrow: "Secure checkout",
+    failed: "Payment was not completed",
+    failedDescription:
+      "Your reservation is still pending. You can retry while the payment deadline remains active.",
+    paid: "Payment received",
+    paidDescription:
+      "The booking is paid and the vendor can prepare the equipment for handover.",
+    prepare: "Continue to secure payment",
+    preparing: "Preparing Stripe checkout…",
+    processing: "Confirming payment",
+    processingDescription:
+      "Stripe accepted the payment attempt. The booking will update after the signed webhook is processed.",
+    refreshStatus: "Refresh payment status",
+    retry: "Retry payment",
+    returnTitle: "Payment status",
+    review: "Review and pay",
+    stripeNote:
+      "Card details are collected by Stripe Elements and never pass through Tools Rent servers.",
+    title: "Complete your reservation.",
+    unavailable: "This reservation can no longer be paid.",
+  },
+  payment: {
+    failed: "Failed",
+    paid: "Paid",
+    pending: "Payment pending",
+    refundFailed: "Refund issue",
+    refunded: "Refunded",
+    refundPending: "Refund pending",
+  },
   dashboard: {
     availableNow: "Active listings",
     averageRate: "Average day rate",

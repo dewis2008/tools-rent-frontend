@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { ArrowLeft, CalendarRange, Clock3, MapPin, ReceiptText, Store } from "lucide-react";
+import { ArrowLeft, CalendarRange, Clock3, CreditCard, MapPin, ReceiptText, Store } from "lucide-react";
 import Link from "next/link";
 
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
+import { PaymentStatusBadge } from "@/components/payments/payment-status-badge";
+import { Button } from "@/components/ui/button";
 import { getCustomerBooking } from "@/features/bookings/queries";
+import { bookingCanCheckout } from "@/features/payments/state";
 import { en } from "@/i18n/messages/en";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 
@@ -12,6 +15,7 @@ export const metadata: Metadata = { title: en.account.bookings };
 export default async function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const booking = await getCustomerBooking(id);
+  const canCheckout = bookingCanCheckout(booking);
 
   return (
     <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
@@ -26,7 +30,12 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
             {en.booking.bookingNumber(booking.id)}
           </h1>
         </div>
-        <BookingStatusBadge status={booking.status} />
+        <div className="flex flex-wrap items-center gap-2">
+          {booking.payment ? (
+            <PaymentStatusBadge status={booking.payment.status} />
+          ) : null}
+          <BookingStatusBadge status={booking.status} />
+        </div>
       </header>
 
       <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -70,6 +79,20 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
             <div className="flex gap-2 border-t border-amber/40 bg-amber/10 p-4 text-xs leading-5">
               <Clock3 className="mt-0.5 size-4 shrink-0 text-amber-dark" />
               <p><strong>{en.booking.expires}:</strong> {formatDateTime(booking.expires_at)}. {en.booking.checkoutNote}</p>
+            </div>
+          ) : null}
+          {canCheckout ? (
+            <div className="border-t border-charcoal/20 p-4">
+              <Button
+                className="h-11 w-full"
+                render={<Link href={`/account/bookings/${booking.id}/checkout`} />}
+                size="lg"
+              >
+                <CreditCard data-icon="inline-start" />
+                {booking.payment?.status === "failed"
+                  ? en.checkout.retry
+                  : en.checkout.completePayment}
+              </Button>
             </div>
           ) : null}
           <div className="border-t border-charcoal/20 p-4">
