@@ -3,13 +3,14 @@
 import { redirect } from "next/navigation";
 
 import { getServerEnv } from "@/config/env";
+import { userSchema } from "@/features/auth/api";
 import { loginSchema, type LoginInput } from "@/features/auth/schema";
 import { en } from "@/i18n/messages/en";
 import { LaravelApiError, laravelRequest } from "@/lib/server/laravel";
 import { clearSession, setSessionToken } from "@/lib/server/session";
 
 export type LoginActionResult =
-  | { ok: true }
+  | { ok: true; redirectTo: string }
   | {
       ok: false;
       message: string;
@@ -30,6 +31,25 @@ function findToken(payload: unknown): string | null {
   }
 
   return findToken(record.data);
+}
+
+function destinationForLogin(payload: unknown): string {
+  if (!payload || typeof payload !== "object") {
+    return "/tools";
+  }
+
+  const record = payload as Record<string, unknown>;
+  const parsedUser = userSchema.safeParse(record.user);
+
+  if (!parsedUser.success) {
+    return "/tools";
+  }
+
+  if (parsedUser.data.role !== "vendor") {
+    return "/tools";
+  }
+
+  return parsedUser.data.status === "active" ? "/vendor" : "/vendor/onboarding";
 }
 
 export async function loginAction(
@@ -71,7 +91,7 @@ export async function loginAction(
 
     await setSessionToken(token);
 
-    return { ok: true };
+    return { ok: true, redirectTo: destinationForLogin(payload) };
   } catch (error) {
     if (error instanceof LaravelApiError) {
       return {

@@ -10,7 +10,9 @@ URLs are not exposed to the browser.
 
 ## Getting started
 
-Copy `.env.example` to `.env.local`, configure the Laravel URL, then run:
+The frontend defaults to a Laravel API at `http://127.0.0.1:8000`. To use a
+different API origin, copy `.env.example` to `.env.local` and configure the
+Laravel URL. Then run:
 
 ```bash
 npm run dev
@@ -19,8 +21,7 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000).
 
 Environment values are validated at their server/client boundaries. See
-`.env.example` for the full contract. The Laravel base URL is required when an
-authenticated API route is requested; Stripe remains optional until checkout is
+`.env.example` for the full contract. Stripe remains optional until checkout is
 rendered.
 
 ## Frontend structure

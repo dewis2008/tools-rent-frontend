@@ -3,20 +3,21 @@ import { NextResponse } from "next/server";
 import { getServerEnv } from "@/config/env";
 import { LaravelApiError, laravelFetch } from "@/lib/server/laravel";
 
-function upstreamImagePath(toolId: string): string {
+function upstreamImagePath(imageId: string): string {
   const template = getServerEnv().LARAVEL_TOOL_IMAGE_PATH;
 
-  return template.replace(":id", encodeURIComponent(toolId));
+  return template.replace(":id", encodeURIComponent(imageId));
 }
 
 export async function GET(
   _request: Request,
-  { params }: { params: Promise<{ toolId: string }> },
+  { params }: { params: Promise<{ imageId: string }> },
 ) {
-  const { toolId } = await params;
+  const { imageId } = await params;
 
   try {
-    const upstream = await laravelFetch(upstreamImagePath(toolId), {
+    const upstream = await laravelFetch(upstreamImagePath(imageId), {
+      auth: "optional",
       headers: { Accept: "image/*" },
     });
     const contentType = upstream.headers.get("content-type") ?? "";

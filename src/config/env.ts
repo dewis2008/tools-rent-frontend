@@ -9,16 +9,21 @@ const relativePath = z
 
 export const serverEnvSchema = z.object({
   LARAVEL_API_URL: z
-    .url("must be an absolute URL")
+    .preprocess((value) => (value === "" ? undefined : value), z.string())
+    .default("http://127.0.0.1:8000")
+    .pipe(z.url("must be an absolute URL"))
     .refine(
       (value) => ["http:", "https:"].includes(new URL(value).protocol),
       "must use http or https",
     ),
-  LARAVEL_LOGIN_PATH: relativePath.default("/api/login"),
-  LARAVEL_LOGOUT_PATH: relativePath.default("/api/logout"),
-  LARAVEL_TOOLS_PATH: relativePath.default("/api/tools"),
+  LARAVEL_LOGIN_PATH: relativePath.default("/api/v1/auth/login"),
+  LARAVEL_LOGOUT_PATH: relativePath.default("/api/v1/auth/logout"),
+  LARAVEL_ME_PATH: relativePath.default("/api/v1/auth/me"),
+  LARAVEL_TOOLS_PATH: relativePath.default("/api/v1/tools"),
+  LARAVEL_CATEGORIES_PATH: relativePath.default("/api/v1/categories"),
+  LARAVEL_VENDORS_PATH: relativePath.default("/api/v1/vendors"),
   LARAVEL_TOOL_IMAGE_PATH: relativePath
-    .default("/api/tools/:id/image")
+    .default("/api/v1/tool-images/:id/file")
     .refine((value) => value.includes(":id"), "must contain :id"),
 });
 

@@ -9,14 +9,14 @@ import { cn } from "@/lib/utils";
 
 export function ToolImage({
   className,
+  imageId,
   name,
-  toolId,
 }: {
   className?: string;
+  imageId?: string | null;
   name: string;
-  toolId: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(!imageId);
 
   return (
     <div
@@ -37,7 +37,7 @@ export function ToolImage({
           fill
           onError={() => setFailed(true)}
           sizes="(min-width: 1024px) 160px, 112px"
-          src={toolImageUrl(toolId)}
+          src={toolImageUrl(imageId ?? "")}
           unoptimized
         />
       )}

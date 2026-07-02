@@ -7,7 +7,7 @@ components live with their feature.
 ```text
 src/
 ├── app/                  # Routes, layouts, loading and error boundaries
-│   ├── (workspace)/      # Authenticated vendor/admin routes
+│   ├── (workspace)/      # Authenticated role-specific routes
 │   ├── api/              # Browser-safe backend proxies
 │   └── login/            # Sign-in UI and server actions
 ├── components/
@@ -24,6 +24,20 @@ src/
 ├── test/                 # Shared test setup
 └── types/                # Cross-feature API transport types
 ```
+
+## Current route map
+
+- `/tools` is the public, server-filtered equipment catalog.
+- `/tools/[id]` contains the public gallery, pricing, pickup context and live
+  availability check.
+- `/vendor` and `/vendor/tools` are authenticated vendor operations routes.
+- `/api/tool-images/[imageId]` streams public or authorized private image
+  resources without exposing Laravel credentials to browser JavaScript.
+
+Public catalog routes use optional Sanctum authentication so signed-in users
+can receive fields that their role is authorized to view. Vendor routes require
+an active vendor session and scope inventory queries to the authenticated
+vendor profile.
 
 ## Design contract
 

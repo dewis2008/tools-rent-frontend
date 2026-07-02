@@ -13,7 +13,7 @@ import { en } from "@/i18n/messages/en";
 const inputClassName =
   "mt-1.5 h-10 w-full rounded-sm border border-charcoal/30 bg-bone-light px-3 text-sm outline-none transition focus:border-charcoal focus:ring-2 focus:ring-amber/35 aria-invalid:border-destructive aria-invalid:ring-destructive/15";
 
-export function LoginForm() {
+export function LoginForm({ nextPath }: { nextPath?: string }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
@@ -47,7 +47,7 @@ export function LoginForm() {
         return;
       }
 
-      router.replace("/tools");
+      router.replace(nextPath ?? result.redirectTo);
       router.refresh();
     });
   });

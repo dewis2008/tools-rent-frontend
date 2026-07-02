@@ -1,9 +1,8 @@
 import {
-  CalendarRange,
   CircleGauge,
   LogOut,
   PackageOpen,
-  Settings,
+  Search,
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -14,18 +13,23 @@ import { Button } from "@/components/ui/button";
 import { en } from "@/i18n/messages/en";
 
 const navigation = [
-  { href: "/dashboard", icon: CircleGauge, label: en.navigation.dashboard },
-  { href: "/tools", icon: PackageOpen, label: en.navigation.inventory },
-  { href: "/tools", icon: CalendarRange, label: en.navigation.rentals },
-  { href: "/tools", icon: Settings, label: en.navigation.settings },
+  { href: "/vendor", icon: CircleGauge, label: en.navigation.dashboard },
+  { href: "/vendor/tools", icon: PackageOpen, label: en.navigation.inventory },
+  { href: "/tools", icon: Search, label: en.common.browseTools },
 ];
 
-export function WorkspaceShell({ children }: { children: ReactNode }) {
+export function WorkspaceShell({
+  children,
+  userName,
+}: {
+  children: ReactNode;
+  userName: string;
+}) {
   return (
     <div className="min-h-screen bg-bone text-charcoal lg:grid lg:grid-cols-[14.5rem_minmax(0,1fr)]">
       <aside className="hidden min-h-screen flex-col border-r border-charcoal/25 bg-forest text-bone lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="border-b border-bone/20 px-5 py-4">
-          <Wordmark href="/dashboard" inverted />
+          <Wordmark href="/vendor" inverted />
           <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-bone/55">
             {en.navigation.workspace}
           </p>
@@ -51,7 +55,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           <div className="mb-3 flex items-center gap-2.5 px-2">
             <span className="size-2 bg-amber" />
             <div>
-              <p className="text-xs font-medium">Vilnius workshop</p>
+              <p className="text-xs font-medium">{userName}</p>
               <p className="font-mono text-[10px] uppercase tracking-wider text-bone/50">
                 Europe/Vilnius
               </p>
@@ -71,12 +75,12 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex h-13 items-center justify-between border-b border-charcoal/25 bg-bone/95 px-4 backdrop-blur-sm lg:hidden">
-          <Wordmark href="/dashboard" />
+          <Wordmark href="/vendor" />
           <nav aria-label="Mobile workspace">
             <div className="flex items-center gap-1">
               <Button
                 aria-label={en.navigation.dashboard}
-                render={<Link href="/dashboard" />}
+                render={<Link href="/vendor" />}
                 size="icon"
                 variant="ghost"
               >
@@ -84,7 +88,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               </Button>
               <Button
                 aria-label={en.navigation.inventory}
-                render={<Link href="/tools" />}
+                render={<Link href="/vendor/tools" />}
                 size="icon"
                 variant="ghost"
               >

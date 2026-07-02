@@ -11,7 +11,17 @@ export const metadata: Metadata = {
   title: en.common.signIn,
 };
 
-export default function LoginPage() {
+function safeNextPath(value: string | undefined): string | undefined {
+  return value?.startsWith("/") && !value.startsWith("//") ? value : undefined;
+}
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const { next } = await searchParams;
+
   return (
     <main className="grid min-h-screen bg-bone lg:grid-cols-[minmax(0,1.15fr)_minmax(27rem,0.72fr)]">
       <section className="relative min-h-72 overflow-hidden border-b border-charcoal/30 lg:min-h-screen lg:border-r lg:border-b-0">
@@ -53,7 +63,7 @@ export default function LoginPage() {
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             {en.login.formIntro}
           </p>
-          <LoginForm />
+          <LoginForm nextPath={safeNextPath(next)} />
 
           <div className="mt-8 flex gap-2 border-t border-charcoal/20 pt-4 text-xs leading-5 text-muted-foreground">
             <LockKeyhole className="mt-0.5 size-3.5 shrink-0 text-forest" />

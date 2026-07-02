@@ -55,7 +55,7 @@ export default function Home() {
               {en.home.intro}
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
-              <Button render={<Link href="/login" />} size="lg">
+              <Button render={<Link href="/tools" />} size="lg">
                 {en.home.primaryAction}
                 <ArrowRight data-icon="inline-end" />
               </Button>
