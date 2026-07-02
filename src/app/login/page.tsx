@@ -1,40 +1,64 @@
+import type { Metadata } from "next";
+import { LockKeyhole } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { LoginForm } from "@/app/login/login-form";
+import { Wordmark } from "@/components/brand/wordmark";
+import { en } from "@/i18n/messages/en";
+
+export const metadata: Metadata = {
+  title: en.common.signIn,
+};
 
 export default function LoginPage() {
   return (
-    <main className="grid min-h-screen bg-[#f5f2ea] lg:grid-cols-[minmax(0,1fr)_minmax(28rem,0.72fr)]">
-      <section className="hidden border-r border-stone-300 p-12 lg:flex lg:flex-col lg:justify-between">
-        <Link className="font-semibold tracking-tight" href="/">
-          Tools Rent
-        </Link>
-        <div>
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-stone-500">
-            Secure workspace
-          </p>
-          <p className="mt-5 max-w-xl text-5xl font-semibold leading-[0.98] tracking-[-0.05em]">
-            Your rentals, availability, and checkout in one place.
-          </p>
+    <main className="grid min-h-screen bg-bone lg:grid-cols-[minmax(0,1.15fr)_minmax(27rem,0.72fr)]">
+      <section className="relative min-h-72 overflow-hidden border-b border-charcoal/30 lg:min-h-screen lg:border-r lg:border-b-0">
+        <Image
+          alt={en.login.imageAlt}
+          className="object-cover object-[66%_center]"
+          fill
+          priority
+          sizes="(min-width: 1024px) 62vw, 100vw"
+          src="/images/workshop-tools-hero.png"
+        />
+        <div className="absolute inset-0 bg-linear-to-t from-charcoal/85 via-charcoal/15 to-charcoal/45" />
+        <div className="absolute inset-0 flex flex-col justify-between p-5 text-bone sm:p-8 lg:p-10">
+          <Wordmark inverted />
+          <div className="max-w-xl">
+            <p className="eyebrow text-amber">{en.brand.descriptor}</p>
+            <p className="mt-4 text-2xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl lg:text-5xl">
+              {en.login.value}
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="flex items-center px-6 py-16 sm:px-12">
+      <section className="workshop-grid flex items-center px-5 py-12 sm:px-10 lg:px-12">
         <div className="mx-auto w-full max-w-sm">
-          <Link className="text-sm text-stone-600 lg:hidden" href="/">
-            ← Tools Rent
+          <Link
+            className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground hover:text-charcoal"
+            href="/"
+          >
+            ← {en.common.backHome}
           </Link>
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-stone-500">
-            Account access
+          <p className="eyebrow mt-10 flex items-center gap-2 text-forest">
+            <span className="size-2 bg-amber" />
+            {en.login.eyebrow}
           </p>
-          <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em]">
-            Welcome back.
+          <h1 className="mt-3 text-4xl font-semibold tracking-[-0.055em]">
+            {en.login.title}
           </h1>
-          <p className="mt-3 text-sm leading-6 text-stone-600">
-            Your session stays in a secure HTTP-only cookie and is never exposed
-            to browser JavaScript.
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            {en.login.formIntro}
           </p>
           <LoginForm />
+
+          <div className="mt-8 flex gap-2 border-t border-charcoal/20 pt-4 text-xs leading-5 text-muted-foreground">
+            <LockKeyhole className="mt-0.5 size-3.5 shrink-0 text-forest" />
+            <p>{en.login.securityNote}</p>
+          </div>
         </div>
       </section>
     </main>

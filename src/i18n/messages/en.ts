@@ -1,0 +1,116 @@
+export const en = {
+  brand: {
+    descriptor: "Equipment operations",
+    name: "Tools Rent",
+  },
+  common: {
+    about: "About",
+    backHome: "Back home",
+    day: "/day",
+    howItWorks: "How it works",
+    retry: "Try again",
+    signIn: "Sign in",
+    signOut: "Sign out",
+    viewInventory: "View inventory",
+  },
+  navigation: {
+    dashboard: "Overview",
+    inventory: "Inventory",
+    rentals: "Rentals",
+    settings: "Settings",
+    workspace: "Vendor workspace",
+  },
+  home: {
+    availability: "Live availability",
+    availabilityDetail: "Know what is ready before the crew arrives.",
+    eyebrow: "Tool rental / Vilnius",
+    heroAlt:
+      "Professional power tools on a worn steel bench in an industrial workshop",
+    intro:
+      "Professional equipment, visible availability, and a rental desk that keeps jobs moving.",
+    inventory: "Workshop-grade inventory",
+    inventoryDetail: "Maintained tools for real work, not display shelves.",
+    location: "Vilnius operation",
+    locationDetail: "Local times, EUR pricing, and a practical pickup flow.",
+    primaryAction: "Open workspace",
+    sectionLabel: "Built for the workday",
+    title: "The right tool, ready when the job is.",
+  },
+  login: {
+    email: "Email",
+    eyebrow: "Vendor access",
+    formIntro: "Use your operations account to continue.",
+    imageAlt: "Power tools arranged in a professional workshop",
+    password: "Password",
+    pending: "Signing in…",
+    securityNote:
+      "Session credentials stay in a secure HTTP-only cookie and never reach browser JavaScript.",
+    title: "Back to the workshop.",
+    value:
+      "Availability, rates, and rental operations—kept in one disciplined workspace.",
+  },
+  auth: {
+    invalidEmail: "Enter a valid email address.",
+    invalidForm: "Please check your sign-in details.",
+    minPassword: "Password must be at least 8 characters.",
+    missingToken: "The sign-in response did not include a Sanctum token.",
+    unavailable: "The sign-in service is unavailable. Please try again.",
+  },
+  dashboard: {
+    availableNow: "Available now",
+    averageRate: "Average day rate",
+    eyebrow: "Operations pulse",
+    inventoryValue: "Available day value",
+    inventoryFeed: "Inventory feed",
+    recentInventory: "Recent inventory",
+    statusHealthy: "System operational",
+    title: "Workshop overview",
+    totalTools: "Total tools",
+    viewAll: "View all inventory",
+  },
+  inventory: {
+    allStatuses: "All statuses",
+    applyFilters: "Apply filters",
+    assetId: (id: string) => `Asset ID ${id}`,
+    available: "Available",
+    clearFilters: "Clear filters",
+    dayRate: "Day rate",
+    empty: "No tools have been added to this inventory yet.",
+    eyebrow: "Inventory control",
+    item: "Tool / asset",
+    itemCount: (shown: string, total: string) => `${shown} / ${total} items`,
+    lastUpdated: "Last updated",
+    noFilterMatches: "No tools match the current filters.",
+    searchLabel: "Search inventory",
+    searchPlaceholder: "Search tools…",
+    status: "Status",
+    title: "Equipment inventory",
+    unavailable: "In service",
+  },
+  about: {
+    availabilityDetail:
+      "Availability is visible before a request becomes a wasted trip.",
+    availabilityTitle: "See what is ready",
+    eyebrow: "The operating principle",
+    handoverDetail:
+      "Clear rates and current inventory make pickup conversations shorter.",
+    handoverTitle: "Keep handovers crisp",
+    intro:
+      "Tools Rent connects real workshop inventory to a focused rental workflow: fewer calls, clearer availability, faster handovers.",
+    operationsDetail:
+      "The vendor view stays dense, practical, and focused on today’s work.",
+    operationsTitle: "Run the workshop",
+    title: "Built around the job, not the software.",
+  },
+  errors: {
+    description:
+      "The workspace could not load this view. Your data is safe; try the request again.",
+    requestInterrupted: "Request interrupted",
+    title: "The workbench hit a snag.",
+  },
+  notFound: {
+    description: "The page may have moved, or the address may be incorrect.",
+    eyebrow: "Error / 404",
+    title: "This tool is not on the rack.",
+  },
+} as const;

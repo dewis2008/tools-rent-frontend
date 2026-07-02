@@ -2,7 +2,9 @@
 
 import { redirect } from "next/navigation";
 
+import { getServerEnv } from "@/config/env";
 import { loginSchema, type LoginInput } from "@/features/auth/schema";
+import { en } from "@/i18n/messages/en";
 import { LaravelApiError, laravelRequest } from "@/lib/server/laravel";
 import { clearSession, setSessionToken } from "@/lib/server/session";
 
@@ -40,7 +42,7 @@ export async function loginAction(
 
     return {
       ok: false,
-      message: "Please check your sign-in details.",
+      message: en.auth.invalidForm,
       fieldErrors: {
         email: errors.email?.[0],
         password: errors.password?.[0],
@@ -49,8 +51,9 @@ export async function loginAction(
   }
 
   try {
+    const env = getServerEnv();
     const payload = await laravelRequest<unknown>(
-      process.env.LARAVEL_LOGIN_PATH ?? "/api/login",
+      env.LARAVEL_LOGIN_PATH,
       {
         auth: "none",
         body: JSON.stringify(parsed.data),
@@ -62,7 +65,7 @@ export async function loginAction(
     if (!token) {
       return {
         ok: false,
-        message: "The sign-in response did not include a Sanctum token.",
+        message: en.auth.missingToken,
       };
     }
 
@@ -83,14 +86,14 @@ export async function loginAction(
 
     return {
       ok: false,
-      message: "The sign-in service is unavailable. Please try again.",
+      message: en.auth.unavailable,
     };
   }
 }
 
 export async function logoutAction(): Promise<void> {
   try {
-    await laravelRequest(process.env.LARAVEL_LOGOUT_PATH ?? "/api/logout", {
+    await laravelRequest(getServerEnv().LARAVEL_LOGOUT_PATH, {
       method: "POST",
     });
   } catch (error) {

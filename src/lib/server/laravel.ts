@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getServerEnv } from "@/config/env";
 import { clearSession, getSessionToken } from "@/lib/server/session";
 
 export type LaravelErrorCode =
@@ -8,6 +9,7 @@ export type LaravelErrorCode =
   | "conflict"
   | "validation"
   | "rate_limited"
+  | "unavailable"
   | "unexpected";
 
 export type LaravelValidationErrors = Record<string, string[]>;
@@ -31,6 +33,7 @@ const fallbackMessages: Record<LaravelErrorCode, string> = {
   conflict: "The resource changed before the request could be completed.",
   validation: "Please check the submitted information.",
   rate_limited: "Too many requests. Please try again shortly.",
+  unavailable: "The service is temporarily unavailable. Please try again.",
   unexpected: "The service could not complete the request.",
 };
 
@@ -42,18 +45,20 @@ export class LaravelApiError extends Error {
 
   constructor({
     code,
+    cause,
     message,
     retryAfter,
     status,
     validationErrors,
   }: {
     code: LaravelErrorCode;
+    cause?: unknown;
     message: string;
     retryAfter?: string;
     status: number;
     validationErrors?: LaravelValidationErrors;
   }) {
-    super(message);
+    super(message, { cause });
     this.name = "LaravelApiError";
     this.code = code;
     this.status = status;
@@ -130,13 +135,7 @@ async function toLaravelApiError(response: Response): Promise<LaravelApiError> {
 }
 
 function getLaravelUrl(path: string): URL {
-  const baseUrl = process.env.LARAVEL_API_URL;
-
-  if (!baseUrl) {
-    throw new Error("LARAVEL_API_URL is not configured.");
-  }
-
-  const base = new URL(baseUrl);
+  const base = new URL(getServerEnv().LARAVEL_API_URL);
   const url = new URL(path, `${base.origin}/`);
 
   if (url.origin !== base.origin) {
@@ -186,11 +185,22 @@ export async function laravelFetch(
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(getLaravelUrl(path), {
-    ...requestOptions,
-    cache: auth === "none" ? options.cache : "no-store",
-    headers,
-  });
+  let response: Response;
+
+  try {
+    response = await fetch(getLaravelUrl(path), {
+      ...requestOptions,
+      cache: auth === "none" ? options.cache : "no-store",
+      headers,
+    });
+  } catch (error) {
+    throw new LaravelApiError({
+      cause: error,
+      code: "unavailable",
+      message: fallbackMessages.unavailable,
+      status: 503,
+    });
+  }
 
   if (!response.ok) {
     if (response.status === 401 && auth !== "none") {
