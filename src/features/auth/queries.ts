@@ -5,16 +5,34 @@ import { redirect } from "next/navigation";
 import { fetchCurrentUser, type User } from "@/features/auth/api";
 import { LaravelApiError } from "@/lib/server/laravel";
 
-export async function requireUser(): Promise<User> {
+export async function requireUser(nextPath?: string): Promise<User> {
   try {
     return await fetchCurrentUser();
   } catch (error) {
     if (error instanceof LaravelApiError && error.status === 401) {
-      redirect("/auth/session-expired?next=/login");
+      const loginPath = nextPath
+        ? `/login?next=${encodeURIComponent(nextPath)}`
+        : "/login";
+
+      redirect(`/auth/session-expired?next=${encodeURIComponent(loginPath)}`);
     }
 
     throw error;
   }
+}
+
+export async function requireCustomer(nextPath?: string): Promise<User> {
+  const user = await requireUser(nextPath);
+
+  if (user.role === "vendor") {
+    redirect(user.status === "active" ? "/vendor" : "/vendor/onboarding");
+  }
+
+  if (user.role !== "customer") {
+    redirect("/tools");
+  }
+
+  return user;
 }
 
 export async function requireVendor({

@@ -14,9 +14,11 @@ describe("parseServerEnv", () => {
       parseServerEnv({ LARAVEL_API_URL: "https://api.tools.test" }),
     ).toMatchObject({
       LARAVEL_CATEGORIES_PATH: "/api/v1/categories",
+      LARAVEL_BOOKINGS_PATH: "/api/v1/bookings",
       LARAVEL_LOGIN_PATH: "/api/v1/auth/login",
       LARAVEL_LOGOUT_PATH: "/api/v1/auth/logout",
       LARAVEL_ME_PATH: "/api/v1/auth/me",
+      LARAVEL_REGISTER_PATH: "/api/v1/auth/register",
       LARAVEL_TOOL_IMAGE_PATH: "/api/v1/tool-images/:id/file",
       LARAVEL_TOOLS_PATH: "/api/v1/tools",
       LARAVEL_VENDORS_PATH: "/api/v1/vendors",

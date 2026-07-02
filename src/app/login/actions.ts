@@ -45,6 +45,10 @@ function destinationForLogin(payload: unknown): string {
     return "/tools";
   }
 
+  if (parsedUser.data.role === "customer") {
+    return "/account";
+  }
+
   if (parsedUser.data.role !== "vendor") {
     return "/tools";
   }

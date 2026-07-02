@@ -64,6 +64,13 @@ export default async function ToolDetailPage({
   }
 
   const gallery = tool.images.length > 0 ? tool.images : [tool.main_image].filter(Boolean);
+  const reservationPath = availability
+    ? `/account/bookings/new?${new URLSearchParams({
+        end_at: filters.end_at ?? "",
+        start_at: filters.start_at ?? "",
+        tool_id: tool.id,
+      }).toString()}`
+    : null;
 
   return (
     <main className="min-h-screen bg-bone">
@@ -190,14 +197,15 @@ export default async function ToolDetailPage({
               ) : null}
             </form>
 
-            <Button
-              className="mt-3 w-full"
-              disabled={availability === false}
-              render={<Link href={`/login?next=/tools/${tool.id}`} />}
-              size="lg"
-            >
-              {en.tool.reserve}
-            </Button>
+            {reservationPath ? (
+              <Button className="mt-3 w-full" render={<Link href={reservationPath} />} size="lg">
+                {en.tool.reserveAvailable}
+              </Button>
+            ) : (
+              <Button className="mt-3 w-full" disabled size="lg">
+                {en.tool.reserveUnavailable}
+              </Button>
+            )}
             <div className="mt-4 flex gap-2 text-xs leading-5 text-muted-foreground">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-forest" />
               <p>{en.tool.addressProtected} {en.tool.rateNote}</p>

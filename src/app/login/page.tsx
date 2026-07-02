@@ -65,6 +65,13 @@ export default async function LoginPage({
           </p>
           <LoginForm nextPath={safeNextPath(next)} />
 
+          <p className="mt-5 text-center text-xs text-muted-foreground">
+            New to Tools Rent?{" "}
+            <Link className="font-semibold text-charcoal underline underline-offset-4" href="/register">
+              {en.common.createAccount}
+            </Link>
+          </p>
+
           <div className="mt-8 flex gap-2 border-t border-charcoal/20 pt-4 text-xs leading-5 text-muted-foreground">
             <LockKeyhole className="mt-0.5 size-3.5 shrink-0 text-forest" />
             <p>{en.login.securityNote}</p>

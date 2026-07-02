@@ -31,8 +31,11 @@ src/
 - `/tools/[id]` contains the public gallery, pricing, pickup context and live
   availability check.
 - `/vendor` and `/vendor/tools` are authenticated vendor operations routes.
-- `/api/tool-images/[imageId]` streams public or authorized private image
-  resources without exposing Laravel credentials to browser JavaScript.
+- `/account`, `/account/bookings`, and `/account/bookings/[id]` are
+  authenticated customer rental routes.
+- `/api/tool-images/[toolId]` retains its legacy segment name but receives an
+  image-resource ID, streaming public or authorized private image resources
+  without exposing Laravel credentials to browser JavaScript.
 
 Public catalog routes use optional Sanctum authentication so signed-in users
 can receive fields that their role is authorized to view. Vendor routes require

@@ -11,9 +11,9 @@ function upstreamImagePath(imageId: string): string {
 
 export async function GET(
   _request: Request,
-  { params }: { params: Promise<{ imageId: string }> },
+  { params }: { params: Promise<{ toolId: string }> },
 ) {
-  const { imageId } = await params;
+  const { toolId: imageId } = await params;
 
   try {
     const upstream = await laravelFetch(upstreamImagePath(imageId), {
@@ -55,3 +55,4 @@ export async function GET(
     );
   }
 }
+
