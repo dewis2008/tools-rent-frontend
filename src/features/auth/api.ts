@@ -9,6 +9,7 @@ import {
 } from "@/lib/server/api-contract";
 import { withQuery } from "@/lib/server/api-query";
 import { laravelRequest } from "@/lib/server/laravel";
+import type { ResetPasswordInput } from "@/features/auth/schema";
 
 export const userSchema = z.object({
   id: apiIdentifierSchema,
@@ -34,12 +35,6 @@ export type MessageResponse = z.infer<typeof messageResponseSchema>;
 export type EmailVerificationResponse = z.infer<
   typeof emailVerificationResponseSchema
 >;
-export type ResetPasswordInput = {
-  email: string;
-  password: string;
-  password_confirmation: string;
-  token: string;
-};
 export type VerifyEmailInput = {
   expires: string;
   hash: string;

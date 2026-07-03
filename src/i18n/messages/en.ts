@@ -100,6 +100,36 @@ export const en = {
     retryButton: "Try again",
     backToLogin: "Back to sign in",
   },
+  forgotPassword: {
+    eyebrow: "Password recovery",
+    title: "Reset your password.",
+    formIntro:
+      "Enter your email and we will send a reset link if an account exists.",
+    emailLabel: "Email",
+    button: "Send reset link",
+    pending: "Sending…",
+    successEyebrow: "Check your inbox",
+    successTitle: "Reset link sent.",
+    backToLogin: "Back to sign in",
+  },
+  resetPassword: {
+    eyebrow: "Set a new password",
+    title: "Choose a new password.",
+    emailLabel: "Email",
+    passwordLabel: "New password",
+    passwordConfirmationLabel: "Confirm new password",
+    button: "Reset password",
+    pending: "Resetting…",
+    successEyebrow: "Password reset",
+    successTitle: "Your password has been changed.",
+    successBody: "You can now sign in with your new password.",
+    invalidEyebrow: "Invalid reset link",
+    invalidTitle: "This password reset link is not valid.",
+    invalidBody:
+      "The link may have expired or was copied incorrectly. Request a new reset link below.",
+    requestNewLink: "Request a new reset link",
+    backToLogin: "Back to sign in",
+  },
   register: {
     confirmation:
       "We sent a verification link to your email. Verify the address before signing in.",
