@@ -158,6 +158,18 @@ export const en = {
       "We sent a verification link to your email. Verify the address, then sign in to submit your business profile for approval.",
     title: "Get the job moving.",
   },
+  admin: {
+    eyebrow: "Platform administration",
+    title: "Operations overview",
+    subtitle: "Platform-wide counts and pending review queues.",
+    workspace: "Admin workspace",
+    bookings: "Bookings",
+    tools: "Tools",
+    vendors: "Vendors",
+    payments: "Payments",
+    categories: "Categories",
+    users: "Users",
+  },
   account: {
     activeRentals: "Active rentals",
     bookings: "My bookings",
