@@ -48,7 +48,6 @@ export type VendorListParameters = {
 export type CreateVendorInput = {
   business_name: string;
   company_code?: null | string;
-  user_id: ApiIdentifier;
   vat_code?: null | string;
 };
 export type UpdateVendorInput = Partial<CreateVendorInput> & {
@@ -80,9 +79,15 @@ export async function listVendors(
 }
 
 export async function getMyVendorProfile(): Promise<Vendor | null> {
-  const vendors = await listVendors({ pageSize: 1 });
+  const payload = await laravelRequest<unknown>(
+    `${getServerEnv().LARAVEL_VENDORS_PATH}/me`,
+  );
 
-  return vendors.items[0] ?? null;
+  if (payload === null || payload === undefined) {
+    return null;
+  }
+
+  return parseApiPayload(vendorSchema, payload, "vendor profile");
 }
 
 export async function getVendor(id: ApiIdentifier): Promise<Vendor> {

@@ -332,8 +332,32 @@ export const en = {
       "Your account can sign in, but inventory tools unlock after the business profile is approved.",
     onboardingEyebrow: "Vendor onboarding",
     onboardingTitle: "Set up your rental desk.",
+    onboardingSubmitted:
+      "Your business profile has been submitted for admin approval. You will receive an email once reviewed.",
+    onboardingApproved:
+      "Your business profile is approved. You can now list tools.",
+    approvalRevokesToken:
+      "Approval revokes your onboarding token and requires signing in again to access the vendor workspace.",
     profilePending:
       "Business verification is pending. You can return here after approval.",
+    profilePendingEyebrow: "Profile submitted",
+    profilePendingTitle: "Awaiting admin approval.",
+    profileFormTitle: "Submit your business profile.",
+    profileFormBody:
+      "Tell us about your business. An admin will review and approve your profile before you can list tools.",
+    businessName: "Business name",
+    companyCode: "Company code",
+    vatCode: "VAT code",
+    optional: "optional",
+    minBusinessName: "Business name must be at least 2 characters.",
+    invalidCompanyCode: "Company code is too long.",
+    invalidVatCode: "VAT code is too long.",
+    submitProfile: "Submit profile",
+    submitting: "Submitting…",
+    rejected: "Rejected",
+    rejectedTitle: "Your profile was not approved.",
+    rejectedBody:
+      "Your business profile was rejected. Please contact support for more information.",
     rentals: {
       actionFailed: "The booking could not be updated.",
       actionSuccess: "Booking status updated.",
