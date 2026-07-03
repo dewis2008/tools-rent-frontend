@@ -30,6 +30,7 @@ export async function registerAction(
         password: errors.password?.[0],
         password_confirmation: errors.password_confirmation?.[0],
         phone: errors.phone?.[0],
+        role: errors.role?.[0],
       },
     };
   }
@@ -39,7 +40,7 @@ export async function registerAction(
       getServerEnv().LARAVEL_REGISTER_PATH,
       {
         auth: "none",
-        body: JSON.stringify({ ...parsed.data, role: "customer" }),
+        body: JSON.stringify(parsed.data),
         method: "POST",
       },
     );
@@ -57,6 +58,7 @@ export async function registerAction(
           password_confirmation:
             error.validationErrors?.password_confirmation?.[0],
           phone: error.validationErrors?.phone?.[0],
+          role: error.validationErrors?.role?.[0],
         },
       };
     }

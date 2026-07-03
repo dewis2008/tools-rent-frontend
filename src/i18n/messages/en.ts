@@ -66,16 +66,28 @@ export const en = {
     confirmation:
       "We sent a verification link to your email. Verify the address before signing in.",
     email: "Email",
-    eyebrow: "Customer registration",
-    formIntro: "Create an account to reserve equipment and track every rental.",
+    eyebrow: "Create your account",
+    formIntro: "Choose how you will use Tools Rent and create your account.",
     name: "Full name",
     password: "Password",
     passwordConfirmation: "Confirm password",
     pending: "Creating account…",
     phone: "Phone (optional)",
+    roleCustomer: "I want to rent tools",
+    roleCustomerDetail:
+      "Reserve equipment, track rentals, and manage pickups from one account.",
+    roleVendor: "I want to list tools",
+    roleVendorDetail:
+      "After verification, submit your business profile for admin approval before listing.",
+    roleLabel: "How will you use Tools Rent?",
+    roleError: "Choose how you will use Tools Rent.",
     signInPrompt: "Already have an account?",
     successEyebrow: "Check your inbox",
     successTitle: "Your account is nearly ready.",
+    successCustomer:
+      "We sent a verification link to your email. Verify the address, then sign in to reserve equipment.",
+    successVendor:
+      "We sent a verification link to your email. Verify the address, then sign in to submit your business profile for approval.",
     title: "Get the job moving.",
   },
   account: {
