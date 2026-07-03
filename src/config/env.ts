@@ -20,11 +20,30 @@ export const serverEnvSchema = z.object({
   LARAVEL_REGISTER_PATH: relativePath.default("/api/v1/auth/register"),
   LARAVEL_LOGOUT_PATH: relativePath.default("/api/v1/auth/logout"),
   LARAVEL_ME_PATH: relativePath.default("/api/v1/auth/me"),
+  LARAVEL_PASSWORD_FORGOT_PATH: relativePath.default(
+    "/api/v1/auth/forgot-password",
+  ),
+  LARAVEL_PASSWORD_RESET_PATH: relativePath.default(
+    "/api/v1/auth/reset-password",
+  ),
+  LARAVEL_EMAIL_VERIFICATION_NOTIFICATION_PATH: relativePath.default(
+    "/api/v1/auth/email/verification-notification",
+  ),
+  LARAVEL_EMAIL_VERIFICATION_PATH: relativePath
+    .default("/api/v1/auth/email/verify/:id/:hash")
+    .refine(
+      (value) => value.includes(":id") && value.includes(":hash"),
+      "must contain :id and :hash",
+    ),
+  LARAVEL_ADMIN_SUMMARY_PATH: relativePath.default("/api/v1/admin/summary"),
+  LARAVEL_USERS_PATH: relativePath.default("/api/v1/users"),
   LARAVEL_BOOKINGS_PATH: relativePath.default("/api/v1/bookings"),
   LARAVEL_PAYMENTS_PATH: relativePath.default("/api/v1/payments"),
   LARAVEL_TOOLS_PATH: relativePath.default("/api/v1/tools"),
   LARAVEL_CATEGORIES_PATH: relativePath.default("/api/v1/categories"),
   LARAVEL_VENDORS_PATH: relativePath.default("/api/v1/vendors"),
+  LARAVEL_LOCK_CODES_PATH: relativePath.default("/api/v1/lock-codes"),
+  LARAVEL_TOOL_IMAGES_PATH: relativePath.default("/api/v1/tool-images"),
   LARAVEL_TOOL_IMAGE_PATH: relativePath
     .default("/api/v1/tool-images/:id/file")
     .refine((value) => value.includes(":id"), "must contain :id"),

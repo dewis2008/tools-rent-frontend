@@ -11,7 +11,11 @@ import {
   vi,
 } from "vitest";
 
-import { LaravelApiError, laravelRequest } from "@/lib/server/laravel";
+import {
+  isPolicyDeniedError,
+  LaravelApiError,
+  laravelRequest,
+} from "@/lib/server/laravel";
 import { SESSION_COOKIE_NAME } from "@/lib/server/session";
 
 const cookieStore = {
@@ -107,5 +111,47 @@ describe("laravelRequest", () => {
       retryAfter: "30",
       status: 429,
     });
+  });
+
+  it("preserves backend error codes without treating account state as policy denial", async () => {
+    server.use(
+      http.get("https://laravel.test/api/admin", () =>
+        HttpResponse.json(
+          {
+            code: "account_inactive",
+            message: "Your account is not active.",
+          },
+          { status: 403 },
+        ),
+      ),
+    );
+
+    const error = await laravelRequest("/api/admin").catch(
+      (reason: unknown) => reason,
+    );
+
+    expect(error).toMatchObject({
+      code: "account_inactive",
+      kind: "forbidden",
+      status: 403,
+    });
+    expect(isPolicyDeniedError(error)).toBe(false);
+  });
+
+  it("recognizes explicit Laravel policy denials", async () => {
+    server.use(
+      http.get("https://laravel.test/api/admin", () =>
+        HttpResponse.json(
+          { code: "forbidden", message: "This action is unauthorized." },
+          { status: 403 },
+        ),
+      ),
+    );
+
+    const error = await laravelRequest("/api/admin").catch(
+      (reason: unknown) => reason,
+    );
+
+    expect(isPolicyDeniedError(error)).toBe(true);
   });
 });

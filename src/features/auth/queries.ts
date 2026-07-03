@@ -3,13 +3,13 @@ import "server-only";
 import { redirect } from "next/navigation";
 
 import { fetchCurrentUser, type User } from "@/features/auth/api";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { isAuthenticationError } from "@/lib/server/laravel";
 
 export async function requireUser(nextPath?: string): Promise<User> {
   try {
     return await fetchCurrentUser();
   } catch (error) {
-    if (error instanceof LaravelApiError && error.status === 401) {
+    if (isAuthenticationError(error)) {
       const loginPath = nextPath
         ? `/login?next=${encodeURIComponent(nextPath)}`
         : "/login";
@@ -19,6 +19,20 @@ export async function requireUser(nextPath?: string): Promise<User> {
 
     throw error;
   }
+}
+
+export async function requireAdmin(nextPath?: string): Promise<User> {
+  const user = await requireUser(nextPath);
+
+  if (user.role === "admin") {
+    return user;
+  }
+
+  if (user.role === "vendor") {
+    redirect(user.status === "active" ? "/vendor" : "/vendor/onboarding");
+  }
+
+  redirect(user.role === "customer" ? "/account" : "/tools");
 }
 
 export async function requireCustomer(nextPath?: string): Promise<User> {

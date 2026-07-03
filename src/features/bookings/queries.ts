@@ -8,7 +8,10 @@ import {
   listBookings,
   type BookingListParameters,
 } from "@/features/bookings/api";
-import { LaravelApiError } from "@/lib/server/laravel";
+import {
+  isMissingResourceError,
+  isPolicyDeniedError,
+} from "@/lib/server/laravel";
 
 export async function getCustomerBookings(
   parameters: BookingListParameters = {},
@@ -24,7 +27,7 @@ export async function getCustomerBooking(id: string) {
   try {
     return await getBooking(id);
   } catch (error) {
-    if (error instanceof LaravelApiError && [403, 404].includes(error.status)) {
+    if (isPolicyDeniedError(error) || isMissingResourceError(error)) {
       notFound();
     }
 
@@ -59,7 +62,7 @@ export async function getVendorBooking(id: string) {
   try {
     return await getBooking(id);
   } catch (error) {
-    if (error instanceof LaravelApiError && [403, 404].includes(error.status)) {
+    if (isPolicyDeniedError(error) || isMissingResourceError(error)) {
       notFound();
     }
 

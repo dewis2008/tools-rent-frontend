@@ -10,7 +10,10 @@ import {
   type ToolListParameters,
 } from "@/features/tools/api";
 import { getMyVendorProfile } from "@/features/vendors/api";
-import { LaravelApiError } from "@/lib/server/laravel";
+import {
+  isMissingResourceError,
+  isPolicyDeniedError,
+} from "@/lib/server/laravel";
 
 export async function getPublicTools(parameters: ToolListParameters = {}) {
   return listTools(parameters, "optional");
@@ -20,7 +23,7 @@ export async function getPublicTool(id: string) {
   try {
     return await getTool(id, "optional");
   } catch (error) {
-    if (error instanceof LaravelApiError && [403, 404].includes(error.status)) {
+    if (isPolicyDeniedError(error) || isMissingResourceError(error)) {
       notFound();
     }
 

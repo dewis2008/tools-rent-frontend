@@ -3,12 +3,38 @@ import "server-only";
 import { getServerEnv } from "@/config/env";
 import { clearSession, getSessionToken } from "@/lib/server/session";
 
-export type LaravelErrorCode =
+export type LaravelErrorKind =
+  | "bad_request"
   | "unauthenticated"
   | "forbidden"
+  | "not_found"
   | "conflict"
   | "validation"
   | "rate_limited"
+  | "unavailable"
+  | "unexpected";
+
+export type LaravelBackendErrorCode =
+  | "bad_request"
+  | "unauthenticated"
+  | "forbidden"
+  | "not_found"
+  | "method_not_allowed"
+  | "conflict"
+  | "payload_too_large"
+  | "unsupported_media_type"
+  | "validation_failed"
+  | "session_expired"
+  | "rate_limited"
+  | "http_error"
+  | "server_error"
+  | "service_unavailable"
+  | "account_inactive"
+  | "invalid_webhook_signature";
+
+export type LaravelErrorCode =
+  | LaravelBackendErrorCode
+  | "validation"
   | "unavailable"
   | "unexpected";
 
@@ -19,17 +45,42 @@ type LaravelRequestOptions = Omit<RequestInit, "cache"> & {
   cache?: RequestCache;
 };
 
-const normalizedStatuses: Record<number, LaravelErrorCode> = {
+const backendErrorCodes = new Set<LaravelBackendErrorCode>([
+  "bad_request",
+  "unauthenticated",
+  "forbidden",
+  "not_found",
+  "method_not_allowed",
+  "conflict",
+  "payload_too_large",
+  "unsupported_media_type",
+  "validation_failed",
+  "session_expired",
+  "rate_limited",
+  "http_error",
+  "server_error",
+  "service_unavailable",
+  "account_inactive",
+  "invalid_webhook_signature",
+]);
+
+const normalizedStatuses: Record<number, LaravelErrorKind> = {
+  400: "bad_request",
   401: "unauthenticated",
   403: "forbidden",
+  404: "not_found",
   409: "conflict",
+  419: "unauthenticated",
   422: "validation",
   429: "rate_limited",
+  503: "unavailable",
 };
 
-const fallbackMessages: Record<LaravelErrorCode, string> = {
+const fallbackMessages: Record<LaravelErrorKind, string> = {
+  bad_request: "The request could not be processed.",
   unauthenticated: "Your session has expired. Please sign in again.",
   forbidden: "You do not have permission to perform this action.",
+  not_found: "The requested resource could not be found.",
   conflict: "The resource changed before the request could be completed.",
   validation: "Please check the submitted information.",
   rate_limited: "Too many requests. Please try again shortly.",
@@ -39,6 +90,7 @@ const fallbackMessages: Record<LaravelErrorCode, string> = {
 
 export class LaravelApiError extends Error {
   readonly code: LaravelErrorCode;
+  readonly kind: LaravelErrorKind;
   readonly status: number;
   readonly validationErrors?: LaravelValidationErrors;
   readonly retryAfter?: string;
@@ -46,6 +98,7 @@ export class LaravelApiError extends Error {
   constructor({
     code,
     cause,
+    kind,
     message,
     retryAfter,
     status,
@@ -53,6 +106,7 @@ export class LaravelApiError extends Error {
   }: {
     code: LaravelErrorCode;
     cause?: unknown;
+    kind: LaravelErrorKind;
     message: string;
     retryAfter?: string;
     status: number;
@@ -61,6 +115,7 @@ export class LaravelApiError extends Error {
     super(message, { cause });
     this.name = "LaravelApiError";
     this.code = code;
+    this.kind = kind;
     this.status = status;
     this.retryAfter = retryAfter;
     this.validationErrors = validationErrors;
@@ -116,19 +171,26 @@ async function readResponseBody(response: Response): Promise<unknown> {
 
 async function toLaravelApiError(response: Response): Promise<LaravelApiError> {
   const payload = await readResponseBody(response);
-  const code = normalizedStatuses[response.status] ?? "unexpected";
+  const kind = normalizedStatuses[response.status] ?? "unexpected";
+  const payloadCode = isRecord(payload) ? payload.code : undefined;
+  const code =
+    typeof payloadCode === "string" &&
+    backendErrorCodes.has(payloadCode as LaravelBackendErrorCode)
+      ? (payloadCode as LaravelBackendErrorCode)
+      : kind;
   const message =
     isRecord(payload) && typeof payload.message === "string"
       ? payload.message
-      : fallbackMessages[code];
+      : fallbackMessages[kind];
 
   return new LaravelApiError({
     code,
+    kind,
     message,
     retryAfter: response.headers.get("retry-after") ?? undefined,
     status: response.status,
     validationErrors:
-      isRecord(payload) && code === "validation"
+      isRecord(payload) && kind === "validation"
         ? normalizeValidationErrors(payload.errors)
         : undefined,
   });
@@ -165,6 +227,7 @@ export async function laravelFetch(
   if (auth === "required" && !token) {
     throw new LaravelApiError({
       code: "unauthenticated",
+      kind: "unauthenticated",
       message: fallbackMessages.unauthenticated,
       status: 401,
     });
@@ -197,13 +260,14 @@ export async function laravelFetch(
     throw new LaravelApiError({
       cause: error,
       code: "unavailable",
+      kind: "unavailable",
       message: fallbackMessages.unavailable,
       status: 503,
     });
   }
 
   if (!response.ok) {
-    if (response.status === 401 && auth !== "none") {
+    if ([401, 419].includes(response.status) && auth !== "none") {
       await tryClearExpiredSession();
     }
 
@@ -211,6 +275,28 @@ export async function laravelFetch(
   }
 
   return response;
+}
+
+export function isAuthenticationError(
+  error: unknown,
+): error is LaravelApiError {
+  return error instanceof LaravelApiError && error.kind === "unauthenticated";
+}
+
+export function isPolicyDeniedError(
+  error: unknown,
+): error is LaravelApiError {
+  return (
+    error instanceof LaravelApiError &&
+    error.kind === "forbidden" &&
+    error.code === "forbidden"
+  );
+}
+
+export function isMissingResourceError(
+  error: unknown,
+): error is LaravelApiError {
+  return error instanceof LaravelApiError && error.kind === "not_found";
 }
 
 export async function laravelRequest<T>(
