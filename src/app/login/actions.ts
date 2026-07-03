@@ -33,6 +33,17 @@ function findToken(payload: unknown): string | null {
   return findToken(record.data);
 }
 
+function findExpiresAt(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") {
+    return null;
+  }
+
+  const record = payload as Record<string, unknown>;
+  const value = record.expires_at;
+
+  return typeof value === "string" && value ? value : null;
+}
+
 function destinationForLogin(payload: unknown): string {
   if (!payload || typeof payload !== "object") {
     return "/tools";
@@ -93,7 +104,7 @@ export async function loginAction(
       };
     }
 
-    await setSessionToken(token);
+    await setSessionToken(token, findExpiresAt(payload));
 
     return { ok: true, redirectTo: destinationForLogin(payload) };
   } catch (error) {
