@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
-import { BadgeCheck, Clock3 } from "lucide-react";
+import Link from "next/link";
+import { BadgeCheck, Clock3, PencilLine } from "lucide-react";
 
 import { VendorProfileForm } from "@/app/(workspace)/vendor/onboarding/vendor-profile-form";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { requireVendor } from "@/features/auth/queries";
 import { getMyVendorProfile } from "@/features/vendors/api";
@@ -72,6 +74,14 @@ export default async function VendorOnboardingPage() {
                   {en.vendor.approvalRevokesToken}
                 </p>
               </div>
+            </div>
+            <div className="mt-6">
+              <Button
+                render={<Link href="/vendor/profile" />}
+                variant="outline"
+              >
+                <PencilLine data-icon="inline-start" /> {en.vendor.profile.editTitle}
+              </Button>
             </div>
           </div>
         </section>

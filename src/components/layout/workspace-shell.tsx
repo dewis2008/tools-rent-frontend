@@ -4,6 +4,7 @@ import {
   LogOut,
   PackageOpen,
   Search,
+  Settings,
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -17,6 +18,7 @@ const navigation = [
   { href: "/vendor", icon: CircleGauge, label: en.navigation.dashboard },
   { href: "/vendor/bookings", icon: CalendarRange, label: en.navigation.rentals },
   { href: "/vendor/tools", icon: PackageOpen, label: en.navigation.inventory },
+  { href: "/vendor/profile", icon: Settings, label: en.navigation.settings },
   { href: "/tools", icon: Search, label: en.common.browseTools },
 ];
 
@@ -103,6 +105,14 @@ export function WorkspaceShell({
                 variant="ghost"
               >
                 <PackageOpen />
+              </Button>
+              <Button
+                aria-label={en.navigation.settings}
+                render={<Link href="/vendor/profile" />}
+                size="icon"
+                variant="ghost"
+              >
+                <Settings />
               </Button>
             </div>
           </nav>

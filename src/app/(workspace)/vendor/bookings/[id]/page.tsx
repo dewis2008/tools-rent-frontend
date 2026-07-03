@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   CalendarRange,
   Clock3,
-  KeyRound,
   Mail,
   MapPin,
   Phone,
@@ -13,6 +12,7 @@ import {
 import Link from "next/link";
 
 import { BookingActions } from "@/app/(workspace)/vendor/bookings/[id]/booking-actions";
+import { LockCodeManager } from "@/app/(workspace)/vendor/bookings/[id]/lock-code/lock-code-manager";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge";
 import { getVendorBooking } from "@/features/bookings/queries";
@@ -121,20 +121,22 @@ export default async function VendorBookingDetailPage({
             </div>
           </section>
 
-          {booking.lock_code ? (
-            <section className="flex items-center justify-between gap-4 border border-charcoal/25 bg-bone-light p-4">
-              <div className="flex items-center gap-3">
-                <KeyRound className="size-5 text-forest" />
-                <div>
-                  <p className="text-sm font-semibold">Access code configured</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Valid {formatDateTime(booking.lock_code.valid_from)} – {formatDateTime(booking.lock_code.valid_until)}
-                  </p>
-                </div>
-              </div>
-              <span className="eyebrow text-muted-foreground">{booking.lock_code.status}</span>
-            </section>
-          ) : null}
+          <LockCodeManager
+            bookingId={booking.id}
+            bookingStatus={booking.status}
+            endAt={booking.end_at}
+            lockCode={
+              booking.lock_code
+                ? {
+                    id: booking.lock_code.id,
+                    status: booking.lock_code.status,
+                    valid_from: booking.lock_code.valid_from,
+                    valid_until: booking.lock_code.valid_until,
+                  }
+                : null
+            }
+            startAt={booking.start_at}
+          />
         </div>
 
         <aside className="space-y-5">
