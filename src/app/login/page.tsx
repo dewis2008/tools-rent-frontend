@@ -65,6 +65,21 @@ export default async function LoginPage({
           </p>
           <LoginForm nextPath={safeNextPath(next)} />
 
+          <div className="mt-5 flex items-center justify-between text-xs">
+            <Link
+              className="font-semibold text-charcoal underline underline-offset-4"
+              href="/email-verification"
+            >
+              {en.login.resendVerification}
+            </Link>
+            <Link
+              className="font-semibold text-charcoal underline underline-offset-4"
+              href="/forgot-password"
+            >
+              {en.login.forgotPassword}
+            </Link>
+          </div>
+
           <p className="mt-5 text-center text-xs text-muted-foreground">
             New to Tools Rent?{" "}
             <Link className="font-semibold text-charcoal underline underline-offset-4" href="/register">

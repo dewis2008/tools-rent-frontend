@@ -8,16 +8,45 @@ import { useForm } from "react-hook-form";
 
 import { registerAction } from "@/app/register/actions";
 import { Button } from "@/components/ui/button";
-import { registerSchema, type RegisterInput } from "@/features/auth/schema";
+import {
+  registerSchema,
+  type RegisterInput,
+  type RegisterRole,
+} from "@/features/auth/schema";
 import { en } from "@/i18n/messages/en";
 
 const inputClassName =
   "mt-1.5 h-10 w-full rounded-sm border border-charcoal/30 bg-bone-light px-3 text-sm outline-none transition focus:border-charcoal focus:ring-2 focus:ring-amber/35 aria-invalid:border-destructive aria-invalid:ring-destructive/15";
 
+const roleOptions: Array<{
+  detail: string;
+  label: string;
+  value: RegisterRole;
+}> = [
+  {
+    detail: en.register.roleCustomerDetail,
+    label: en.register.roleCustomer,
+    value: "customer",
+  },
+  {
+    detail: en.register.roleVendorDetail,
+    label: en.register.roleVendor,
+    value: "vendor",
+  },
+];
+
+const successMessageForRole: Record<RegisterRole, string> = {
+  customer: en.register.successCustomer,
+  vendor: en.register.successVendor,
+};
+
 export function RegisterForm() {
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [success, setSuccess] = useState<{
+    message: string;
+    role: RegisterRole;
+  } | null>(null);
   const {
     formState: { errors },
     handleSubmit,
@@ -30,6 +59,7 @@ export function RegisterForm() {
       password: "",
       password_confirmation: "",
       phone: "",
+      role: "customer",
     },
     resolver: zodResolver(registerSchema),
   });
@@ -41,7 +71,7 @@ export function RegisterForm() {
       const result = await registerAction(values);
 
       if (result.ok) {
-        setSuccessMessage(result.message);
+        setSuccess({ message: result.message, role: values.role });
         return;
       }
 
@@ -55,7 +85,7 @@ export function RegisterForm() {
     });
   });
 
-  if (successMessage) {
+  if (success) {
     return (
       <section className="mt-7 border border-forest/35 bg-forest/8 p-5" role="status">
         <CheckCircle2 className="size-6 text-forest" />
@@ -64,7 +94,7 @@ export function RegisterForm() {
           {en.register.successTitle}
         </h2>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          {successMessage}
+          {successMessageForRole[success.role]}
         </p>
         <Button className="mt-5" render={<Link href="/login" />}>
           {en.common.signIn}
@@ -93,6 +123,37 @@ export function RegisterForm() {
 
   return (
     <form className="mt-7 space-y-4" noValidate onSubmit={onSubmit}>
+      <fieldset>
+        <legend className="text-xs font-semibold">{en.register.roleLabel}</legend>
+        <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+          {roleOptions.map((option) => (
+            <label
+              className="flex cursor-pointer gap-2 rounded-sm border border-charcoal/30 bg-bone-light px-3 py-2.5 text-sm transition has-[input:checked]:border-charcoal has-[input:checked]:ring-2 has-[input:checked]:ring-amber/35 aria-invalid:border-destructive"
+              key={option.value}
+            >
+              <input
+                aria-describedby={errors.role ? "role-error" : undefined}
+                className="mt-0.5 size-4 accent-forest"
+                type="radio"
+                value={option.value}
+                {...register("role")}
+              />
+              <span className="grid gap-0.5">
+                <span className="font-semibold">{option.label}</span>
+                <span className="text-xs text-muted-foreground">
+                  {option.detail}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {errors.role ? (
+          <p className="mt-1.5 text-xs text-destructive" id="role-error">
+            {errors.role?.message}
+          </p>
+        ) : null}
+      </fieldset>
+
       {fields.map((field) => (
         <div key={field.id}>
           <label className="text-xs font-semibold" htmlFor={field.id}>

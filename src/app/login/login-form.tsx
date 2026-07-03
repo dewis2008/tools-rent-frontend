@@ -31,7 +31,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
     setFormError(null);
 
     startTransition(async () => {
-      const result = await loginAction(values);
+      const result = await loginAction(values, nextPath);
 
       if (!result.ok) {
         setFormError(result.message);
@@ -47,7 +47,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         return;
       }
 
-      router.replace(nextPath ?? result.redirectTo);
+      router.replace(result.redirectTo);
       router.refresh();
     });
   });

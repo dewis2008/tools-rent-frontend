@@ -33,6 +33,17 @@ function findToken(payload: unknown): string | null {
   return findToken(record.data);
 }
 
+function findExpiresAt(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") {
+    return null;
+  }
+
+  const record = payload as Record<string, unknown>;
+  const value = record.expires_at;
+
+  return typeof value === "string" && value ? value : null;
+}
+
 function destinationForLogin(payload: unknown): string {
   if (!payload || typeof payload !== "object") {
     return "/tools";
@@ -45,19 +56,53 @@ function destinationForLogin(payload: unknown): string {
     return "/tools";
   }
 
-  if (parsedUser.data.role === "customer") {
-    return "/account";
+  switch (parsedUser.data.role) {
+    case "admin":
+      return "/admin";
+    case "customer":
+      return "/account";
+    case "vendor":
+      return parsedUser.data.status === "active"
+        ? "/vendor"
+        : "/vendor/onboarding";
+    default:
+      return "/tools";
+  }
+}
+
+const roleWorkspacePrefixes: Record<string, string[]> = {
+  admin: ["/admin"],
+  customer: ["/account"],
+  vendor: ["/vendor"],
+};
+
+function isRoleAwarePath(role: string, path: string): boolean {
+  const prefixes = roleWorkspacePrefixes[role];
+
+  if (!prefixes) {
+    return false;
   }
 
-  if (parsedUser.data.role !== "vendor") {
-    return "/tools";
+  return prefixes.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+  );
+}
+
+function resolveRedirectPath(
+  role: string,
+  nextPath: string | undefined,
+  defaultDestination: string,
+): string {
+  if (nextPath && isRoleAwarePath(role, nextPath)) {
+    return nextPath;
   }
 
-  return parsedUser.data.status === "active" ? "/vendor" : "/vendor/onboarding";
+  return defaultDestination;
 }
 
 export async function loginAction(
   input: LoginInput,
+  nextPath?: string,
 ): Promise<LoginActionResult> {
   const parsed = loginSchema.safeParse(input);
 
@@ -93,9 +138,17 @@ export async function loginAction(
       };
     }
 
-    await setSessionToken(token);
+    await setSessionToken(token, findExpiresAt(payload));
 
-    return { ok: true, redirectTo: destinationForLogin(payload) };
+    const record = payload as Record<string, unknown>;
+    const parsedUser = userSchema.safeParse(record.user);
+    const role = parsedUser.success ? parsedUser.data.role : "customer";
+    const defaultDestination = destinationForLogin(payload);
+
+    return {
+      ok: true,
+      redirectTo: resolveRedirectPath(role, nextPath, defaultDestination),
+    };
   } catch (error) {
     if (error instanceof LaravelApiError) {
       return {
