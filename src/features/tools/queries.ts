@@ -7,6 +7,7 @@ import {
   getTool,
   getToolAvailability,
   listTools,
+  type Tool,
   type ToolListParameters,
 } from "@/features/tools/api";
 import { getMyVendorProfile } from "@/features/vendors/api";
@@ -48,6 +49,32 @@ export async function getVendorTools(parameters: ToolListParameters = {}) {
   }
 
   return listTools({ ...parameters, vendorId: vendor.id }, "required");
+}
+
+export async function getVendorTool(id: string) {
+  await requireVendor();
+  const vendor = await getMyVendorProfile();
+
+  if (!vendor) {
+    redirect("/vendor/onboarding");
+  }
+
+  let tool: Tool;
+  try {
+    tool = await getTool(id, "required");
+  } catch (error) {
+    if (isPolicyDeniedError(error) || isMissingResourceError(error)) {
+      notFound();
+    }
+
+    throw error;
+  }
+
+  if (tool.vendor_id !== vendor.id) {
+    notFound();
+  }
+
+  return { tool, vendor };
 }
 
 export async function getVendorDashboardData() {

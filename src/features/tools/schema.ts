@@ -1,0 +1,90 @@
+import type { ApiIdentifier } from "@/types/api";
+import { z } from "zod";
+
+import { en } from "@/i18n/messages/en";
+
+export const toolFormSchema = z.object({
+  title: z.string().trim().min(2, en.tool.form.minTitle).max(255),
+  category_id: z.string().min(1, en.tool.form.requiredCategory),
+  description: z.string().trim().max(2000).optional(),
+  price_per_day: z.string().min(1, en.tool.form.minPrice),
+  deposit_amount: z.string().min(1, en.tool.form.minDeposit),
+  city: z.string().trim().min(1, en.tool.form.requiredCity).max(100),
+  address: z.string().trim().max(255).optional(),
+});
+
+export type ToolFormInput = z.infer<typeof toolFormSchema>;
+export type ToolFormField = keyof ToolFormInput;
+
+export const toolFormFieldNames = [
+  "title",
+  "category_id",
+  "description",
+  "price_per_day",
+  "deposit_amount",
+  "city",
+  "address",
+] as const;
+
+export type ToolFormErrors = Partial<Record<ToolFormField, string>>;
+
+export function mapToolValidationErrors(
+  errors: Record<string, string[]> | undefined,
+): ToolFormErrors {
+  if (!errors) return {};
+
+  const result: ToolFormErrors = {};
+
+  for (const field of toolFormFieldNames) {
+    const message = errors[field]?.[0];
+    if (message) result[field] = message;
+  }
+
+  return result;
+}
+
+function cleanOptional(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed && trimmed.length > 0 ? trimmed : undefined;
+}
+
+export type ToolCreatePayload = {
+  address?: string;
+  category_id: ApiIdentifier;
+  city: string;
+  deposit_amount: number;
+  description?: string;
+  price_per_day: number;
+  title: string;
+  vendor_id: ApiIdentifier;
+};
+
+export function toToolCreatePayload(
+  data: ToolFormInput,
+  vendorId: ApiIdentifier,
+): ToolCreatePayload {
+  return {
+    address: cleanOptional(data.address),
+    category_id: Number(data.category_id),
+    city: data.city,
+    deposit_amount: Number(data.deposit_amount),
+    description: cleanOptional(data.description),
+    price_per_day: Number(data.price_per_day),
+    title: data.title,
+    vendor_id: vendorId,
+  };
+}
+
+export type ToolUpdatePayload = Omit<ToolCreatePayload, "vendor_id">;
+
+export function toToolUpdatePayload(data: ToolFormInput): ToolUpdatePayload {
+  return {
+    address: cleanOptional(data.address),
+    category_id: Number(data.category_id),
+    city: data.city,
+    deposit_amount: Number(data.deposit_amount),
+    description: cleanOptional(data.description),
+    price_per_day: Number(data.price_per_day),
+    title: data.title,
+  };
+}

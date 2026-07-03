@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { PackageOpen, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 
 import { CatalogPagination } from "@/components/catalog/catalog-pagination";
 import { ToolImage } from "@/components/tools/tool-image";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { Tool } from "@/features/tools/api";
 import { getVendorTools } from "@/features/tools/queries";
@@ -65,9 +66,14 @@ export default async function VendorToolsPage({
             {en.inventory.title}
           </h1>
         </div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-          {en.catalog.count(formatNumber(result.pagination.total))}
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            {en.catalog.count(formatNumber(result.pagination.total))}
+          </p>
+          <Button render={<Link href="/vendor/tools/new" />}>
+            <Plus data-icon="inline-start" /> {en.tool.form.createEyebrow}
+          </Button>
+        </div>
       </header>
 
       <form
@@ -125,7 +131,9 @@ export default async function VendorToolsPage({
                     <div className="flex items-center gap-3">
                       <ToolImage className="h-16 w-24 shrink-0" imageId={tool.main_image?.id} name={tool.title} />
                       <div className="min-w-0">
-                        <p className="font-semibold">{tool.title}</p>
+                        <Link className="font-semibold hover:underline" href={`/vendor/tools/${tool.id}`}>
+                          {tool.title}
+                        </Link>
                         <p className="mt-1 max-w-md truncate text-xs text-muted-foreground">
                           {tool.description ?? en.inventory.assetId(tool.id)}
                         </p>
@@ -149,9 +157,10 @@ export default async function VendorToolsPage({
             </tbody>
           </table>
         ) : (
-          <div className="px-5 py-16 text-center text-sm text-muted-foreground">
-            {hasFilters ? en.inventory.noFilterMatches : en.inventory.empty}
-          </div>
+          <EmptyState
+            icon={<PackageOpen className="size-6" />}
+            title={hasFilters ? en.inventory.noFilterMatches : en.inventory.empty}
+          />
         )}
       </section>
 
