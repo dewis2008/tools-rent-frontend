@@ -41,10 +41,12 @@ export const en = {
   login: {
     email: "Email",
     eyebrow: "Account access",
+    forgotPassword: "Forgot password?",
     formIntro: "Sign in to manage rentals, inventory, or platform operations.",
     imageAlt: "Power tools arranged in a professional workshop",
     password: "Password",
     pending: "Signing in…",
+    resendVerification: "Resend verification link",
     securityNote:
       "Session credentials stay in a secure HTTP-only cookie and never reach browser JavaScript.",
     title: "Back to the workshop.",
@@ -61,6 +63,42 @@ export const en = {
     passwordMismatch: "Passwords do not match.",
     registerUnavailable: "Registration is unavailable. Please try again.",
     unavailable: "The sign-in service is unavailable. Please try again.",
+  },
+  emailVerification: {
+    eyebrow: "Email verification",
+    title: "Verify your email address.",
+    pendingEyebrow: "Check your inbox",
+    pendingTitle: "One more step before you sign in.",
+    pendingBody:
+      "We sent a verification link to your email. Open it to activate your account.",
+    resendPrompt: "Didn't receive the email?",
+    resendButton: "Resend verification link",
+    resendLabel: "Email",
+    resendPending: "Sending…",
+    resendSuccess:
+      "If the account exists and is unverified, a verification email has been sent.",
+    verifying: "Verifying your email address…",
+    successCustomerEyebrow: "Email verified",
+    successCustomerTitle: "Your account is ready.",
+    successCustomerBody:
+      "You can now sign in to reserve equipment and track rentals.",
+    successVendorEyebrow: "Email verified",
+    successVendorTitle: "Profile approval required.",
+    successVendorBody:
+      "Your email is verified. Sign in to submit your business profile for admin approval. You will not be able to list tools until an admin approves it.",
+    expiredEyebrow: "Link expired",
+    expiredTitle: "This verification link has expired.",
+    expired: "This verification link has expired.",
+    expiredBody:
+      "Verification links are valid for a limited time. Request a new link and try again.",
+    invalidEyebrow: "Invalid link",
+    invalidTitle: "This verification link is not valid.",
+    invalid: "This verification link is not valid.",
+    invalidBody:
+      "The link may have been copied incorrectly or the account no longer exists.",
+    signInButton: "Sign in",
+    retryButton: "Try again",
+    backToLogin: "Back to sign in",
   },
   register: {
     confirmation:

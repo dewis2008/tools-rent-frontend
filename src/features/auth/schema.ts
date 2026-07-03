@@ -9,6 +9,14 @@ export const loginSchema = z.object({
 
 export type LoginInput = z.infer<typeof loginSchema>;
 
+export const emailVerificationResendSchema = z.object({
+  email: z.email(en.auth.invalidEmail),
+});
+
+export type EmailVerificationResendInput = z.infer<
+  typeof emailVerificationResendSchema
+>;
+
 export const registerRoleSchema = z.enum(["customer", "vendor"]);
 
 export type RegisterRole = z.infer<typeof registerRoleSchema>;
