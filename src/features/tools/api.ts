@@ -5,20 +5,23 @@ import { z } from "zod";
 import { getServerEnv } from "@/config/env";
 import { categorySchema } from "@/features/categories/api";
 import { vendorSchema } from "@/features/vendors/api";
-import { parseApiPayload } from "@/lib/server/api-contract";
+import {
+  apiIdentifierSchema,
+  paginatedApiResourceSchema,
+  parseApiPayload,
+} from "@/lib/server/api-contract";
 import { withQuery } from "@/lib/server/api-query";
 import { laravelRequest } from "@/lib/server/laravel";
-import type { Paginated } from "@/types/api";
+import type { ApiIdentifier, Paginated } from "@/types/api";
 
-const identifierSchema = z.union([z.string(), z.number()]).transform(String);
 const moneySchema = z
   .union([z.string(), z.number()])
   .transform(Number)
   .pipe(z.number().finite().nonnegative());
 
 export const toolImageSchema = z.object({
-  id: identifierSchema,
-  tool_id: identifierSchema,
+  id: apiIdentifierSchema,
+  tool_id: apiIdentifierSchema,
   is_main: z.boolean(),
   sort_order: z.number().int().nonnegative(),
   created_at: z.string().nullish(),
@@ -26,9 +29,9 @@ export const toolImageSchema = z.object({
 });
 
 export const toolSchema = z.object({
-  id: identifierSchema,
-  vendor_id: identifierSchema,
-  category_id: identifierSchema,
+  id: apiIdentifierSchema,
+  vendor_id: apiIdentifierSchema,
+  category_id: apiIdentifierSchema,
   title: z.string(),
   description: z.string().nullish(),
   price_per_day: moneySchema,
@@ -44,49 +47,10 @@ export const toolSchema = z.object({
   address: z.string().nullish(),
 });
 
-const paginationSchema = z.object({
-  current_page: z.number().int().positive(),
-  last_page: z.number().int().positive(),
-  per_page: z.number().int().positive(),
-  total: z.number().int().nonnegative(),
-});
-
-const toolsResponseSchema = z.union([
-  z.array(toolSchema).transform((items) => ({
-    items,
-    pagination: {
-      currentPage: 1,
-      lastPage: 1,
-      perPage: items.length || 1,
-      total: items.length,
-    },
-  })),
-  z
-    .object({
-      data: z.array(toolSchema),
-      meta: paginationSchema.optional(),
-      current_page: z.number().int().positive().optional(),
-      last_page: z.number().int().positive().optional(),
-      per_page: z.number().int().positive().optional(),
-      total: z.number().int().nonnegative().optional(),
-    })
-    .transform((response) => {
-      const pagination = response.meta ?? response;
-
-      return {
-        items: response.data,
-        pagination: {
-          currentPage: pagination.current_page ?? 1,
-          lastPage: pagination.last_page ?? 1,
-          perPage: pagination.per_page ?? (response.data.length || 1),
-          total: pagination.total ?? response.data.length,
-        },
-      };
-    }),
-]);
+const toolsResponseSchema = paginatedApiResourceSchema(toolSchema);
 
 const availabilitySchema = z.object({
-  tool_id: identifierSchema,
+  tool_id: apiIdentifierSchema,
   start_at: z.string(),
   end_at: z.string(),
   available: z.boolean(),
@@ -94,6 +58,18 @@ const availabilitySchema = z.object({
 
 export type Tool = z.infer<typeof toolSchema>;
 export type ToolAvailability = z.infer<typeof availabilitySchema>;
+export type CreateToolInput = {
+  address?: null | string;
+  category_id: ApiIdentifier;
+  city: string;
+  deposit_amount?: number;
+  description?: null | string;
+  price_per_day: number;
+  status?: Tool["status"];
+  title: string;
+  vendor_id: ApiIdentifier;
+};
+export type UpdateToolInput = Partial<CreateToolInput>;
 export type ToolListParameters = {
   category?: string;
   city?: string;
@@ -152,4 +128,35 @@ export async function getToolAvailability(
   const payload = await laravelRequest<unknown>(path, { auth: "optional" });
 
   return parseApiPayload(availabilitySchema, payload, "tool availability");
+}
+
+export async function createTool(input: CreateToolInput): Promise<Tool> {
+  const payload = await laravelRequest<unknown>(
+    getServerEnv().LARAVEL_TOOLS_PATH,
+    {
+      body: JSON.stringify(input),
+      method: "POST",
+    },
+  );
+
+  return parseApiPayload(toolSchema, payload, "tool");
+}
+
+export async function updateTool(
+  id: ApiIdentifier,
+  input: UpdateToolInput,
+): Promise<Tool> {
+  const path = `${getServerEnv().LARAVEL_TOOLS_PATH}/${encodeURIComponent(String(id))}`;
+  const payload = await laravelRequest<unknown>(path, {
+    body: JSON.stringify(input),
+    method: "PATCH",
+  });
+
+  return parseApiPayload(toolSchema, payload, "tool");
+}
+
+export async function deleteTool(id: ApiIdentifier): Promise<void> {
+  const path = `${getServerEnv().LARAVEL_TOOLS_PATH}/${encodeURIComponent(String(id))}`;
+
+  await laravelRequest<void>(path, { method: "DELETE" });
 }

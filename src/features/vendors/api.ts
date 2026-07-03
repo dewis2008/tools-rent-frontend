@@ -4,19 +4,23 @@ import { z } from "zod";
 
 import { getServerEnv } from "@/config/env";
 import { userSchema } from "@/features/auth/api";
-import { parseApiPayload } from "@/lib/server/api-contract";
+import {
+  apiIdentifierSchema,
+  paginatedApiResourceSchema,
+  parseApiPayload,
+} from "@/lib/server/api-contract";
 import { withQuery } from "@/lib/server/api-query";
 import { laravelRequest } from "@/lib/server/laravel";
+import type { ApiIdentifier, Paginated } from "@/types/api";
 
-const identifierSchema = z.union([z.string(), z.number()]).transform(String);
 const decimalSchema = z
   .union([z.string(), z.number()])
   .transform(Number)
   .pipe(z.number().finite());
 
 export const vendorSchema = z.object({
-  id: identifierSchema,
-  user_id: identifierSchema,
+  id: apiIdentifierSchema,
+  user_id: apiIdentifierSchema,
   business_name: z.string(),
   company_code: z.string().nullish(),
   vat_code: z.string().nullish(),
@@ -27,21 +31,96 @@ export const vendorSchema = z.object({
   user: userSchema.nullish(),
 });
 
-const vendorsResponseSchema = z.union([
-  z.array(vendorSchema),
-  z.object({ data: z.array(vendorSchema) }).transform(({ data }) => data),
-]);
+const vendorsResponseSchema = paginatedApiResourceSchema(vendorSchema);
 
 export type Vendor = z.infer<typeof vendorSchema>;
+export type VendorListParameters = {
+  direction?: "asc" | "desc";
+  maxRating?: number;
+  minRating?: number;
+  page?: number;
+  pageSize?: number;
+  query?: string;
+  sort?: "business_name" | "created_at" | "rating" | "verification_status";
+  userStatus?: NonNullable<Vendor["user"]>["status"];
+  verificationStatus?: Vendor["verification_status"];
+};
+export type CreateVendorInput = {
+  business_name: string;
+  company_code?: null | string;
+  user_id: ApiIdentifier;
+  vat_code?: null | string;
+};
+export type UpdateVendorInput = Partial<CreateVendorInput> & {
+  rating?: null | number;
+  verification_status?: Vendor["verification_status"];
+};
 
-export async function getMyVendorProfile(): Promise<Vendor | null> {
-  const path = withQuery(getServerEnv().LARAVEL_VENDORS_PATH, { page_size: 1 });
+export async function listVendors(
+  parameters: VendorListParameters = {},
+): Promise<Paginated<Vendor>> {
+  const path = withQuery(getServerEnv().LARAVEL_VENDORS_PATH, {
+    max_rating: parameters.maxRating,
+    min_rating: parameters.minRating,
+    page: parameters.page,
+    page_size: parameters.pageSize,
+    query: parameters.query,
+    sort_by: parameters.sort,
+    sort_direction: parameters.direction,
+    user_status: parameters.userStatus,
+    verification_status: parameters.verificationStatus,
+  });
   const payload = await laravelRequest<unknown>(path);
-  const vendors = parseApiPayload(
+
+  return parseApiPayload(
     vendorsResponseSchema,
     payload,
     "vendor profile collection",
   );
+}
 
-  return vendors[0] ?? null;
+export async function getMyVendorProfile(): Promise<Vendor | null> {
+  const vendors = await listVendors({ pageSize: 1 });
+
+  return vendors.items[0] ?? null;
+}
+
+export async function getVendor(id: ApiIdentifier): Promise<Vendor> {
+  const path = `${getServerEnv().LARAVEL_VENDORS_PATH}/${encodeURIComponent(String(id))}`;
+  const payload = await laravelRequest<unknown>(path);
+
+  return parseApiPayload(vendorSchema, payload, "vendor profile");
+}
+
+export async function createVendor(
+  input: CreateVendorInput,
+): Promise<Vendor> {
+  const payload = await laravelRequest<unknown>(
+    getServerEnv().LARAVEL_VENDORS_PATH,
+    {
+      body: JSON.stringify(input),
+      method: "POST",
+    },
+  );
+
+  return parseApiPayload(vendorSchema, payload, "vendor profile");
+}
+
+export async function updateVendor(
+  id: ApiIdentifier,
+  input: UpdateVendorInput,
+): Promise<Vendor> {
+  const path = `${getServerEnv().LARAVEL_VENDORS_PATH}/${encodeURIComponent(String(id))}`;
+  const payload = await laravelRequest<unknown>(path, {
+    body: JSON.stringify(input),
+    method: "PATCH",
+  });
+
+  return parseApiPayload(vendorSchema, payload, "vendor profile");
+}
+
+export async function deleteVendor(id: ApiIdentifier): Promise<void> {
+  const path = `${getServerEnv().LARAVEL_VENDORS_PATH}/${encodeURIComponent(String(id))}`;
+
+  await laravelRequest<void>(path, { method: "DELETE" });
 }
