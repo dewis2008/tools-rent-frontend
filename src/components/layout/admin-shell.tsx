@@ -1,4 +1,13 @@
-import { CircleGauge, LogOut, Users } from "lucide-react";
+import {
+  BookOpen,
+  Building,
+  CircleDollarSign,
+  CircleGauge,
+  LogOut,
+  Tag,
+  Users,
+  Wrench,
+} from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -10,6 +19,11 @@ import { en } from "@/i18n/messages/en";
 const navigation = [
   { href: "/admin", icon: CircleGauge, label: en.navigation.dashboard },
   { href: "/admin/users", icon: Users, label: en.admin.users },
+  { href: "/admin/vendors", icon: Building, label: en.admin.vendors },
+  { href: "/admin/tools", icon: Wrench, label: en.admin.tools },
+  { href: "/admin/categories", icon: Tag, label: en.admin.categories },
+  { href: "/admin/bookings", icon: BookOpen, label: en.admin.bookings },
+  { href: "/admin/payments", icon: CircleDollarSign, label: en.admin.payments },
 ];
 
 export function AdminShell({
@@ -70,25 +84,21 @@ export function AdminShell({
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex h-13 items-center justify-between border-b border-charcoal/25 bg-bone/95 px-4 backdrop-blur-sm lg:hidden">
           <Wordmark href="/admin" />
-          <nav aria-label="Mobile admin workspace">
-            <div className="flex items-center gap-1">
-              <Button
-                aria-label={en.navigation.dashboard}
-                render={<Link href="/admin" />}
-                size="icon"
-                variant="ghost"
-              >
-                <CircleGauge />
-              </Button>
-              <Button
-                aria-label={en.admin.users}
-                render={<Link href="/admin/users" />}
-                size="icon"
-                variant="ghost"
-              >
-                <Users />
-              </Button>
-            </div>
+          <nav aria-label="Mobile admin workspace" className="min-w-0 flex-1 overflow-x-auto">
+            <ul className="flex w-max items-center gap-1">
+              {navigation.map(({ href, icon: Icon, label }) => (
+                <li key={href}>
+                  <Button
+                    aria-label={label}
+                    render={<Link href={href} />}
+                    size="icon"
+                    variant="ghost"
+                  >
+                    <Icon />
+                  </Button>
+                </li>
+              ))}
+            </ul>
           </nav>
         </header>
         {children}

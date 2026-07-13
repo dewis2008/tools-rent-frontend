@@ -81,6 +81,7 @@ const bookingsResponseSchema = z
 
 export type Booking = z.infer<typeof bookingSchema>;
 export type BookingListParameters = {
+  customerId?: string;
   dateFrom?: string;
   dateTo?: string;
   direction?: "asc" | "desc";
@@ -89,12 +90,15 @@ export type BookingListParameters = {
   query?: string;
   sort?: "created_at" | "end_at" | "start_at" | "status" | "total_amount";
   status?: Booking["status"];
+  toolId?: string;
+  vendorId?: string;
 };
 
 export async function listBookings(
   parameters: BookingListParameters = {},
 ): Promise<Paginated<Booking>> {
   const path = withQuery(getServerEnv().LARAVEL_BOOKINGS_PATH, {
+    customer_id: parameters.customerId,
     date_from: parameters.dateFrom,
     date_to: parameters.dateTo,
     page: parameters.page,
@@ -103,6 +107,8 @@ export async function listBookings(
     sort_by: parameters.sort,
     sort_direction: parameters.direction,
     status: parameters.status,
+    tool_id: parameters.toolId,
+    vendor_id: parameters.vendorId,
   });
   const payload = await laravelRequest<unknown>(path);
 

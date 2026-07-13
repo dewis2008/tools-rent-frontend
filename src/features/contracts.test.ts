@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getAdminSummary } from "@/features/admin/api";
+import { createCategory } from "@/features/categories/api";
+import { listBookings } from "@/features/bookings/api";
 import {
   requestPasswordReset,
   verifyEmail,
@@ -10,6 +12,7 @@ import { updateToolImage } from "@/features/tool-images/api";
 import { createTool } from "@/features/tools/api";
 import { listUsers } from "@/features/users/api";
 import { updateVendor } from "@/features/vendors/api";
+import { listPayments } from "@/features/payments/api";
 import { laravelRequest } from "@/lib/server/laravel";
 
 vi.mock("@/lib/server/laravel", () => ({
@@ -129,6 +132,46 @@ describe("contract adapters", () => {
       "/api/v1/users?email_verified=true&page_size=25&query=Admin&role=admin",
     );
     expect(result.items[0]?.id).toBe("1");
+  });
+
+  it("maps category mutations to the categories resource", async () => {
+    laravelRequestMock.mockResolvedValue({
+      created_at: null,
+      id: 4,
+      name: "Power tools",
+      slug: "power-tools",
+      updated_at: null,
+    });
+
+    await expect(createCategory({ name: "Power tools", slug: "power-tools" })).resolves.toMatchObject({ id: "4" });
+    expect(laravelRequestMock).toHaveBeenCalledWith("/api/v1/categories", {
+      body: JSON.stringify({ name: "Power tools", slug: "power-tools" }),
+      method: "POST",
+    });
+  });
+
+  it("maps admin booking relationship filters", async () => {
+    laravelRequestMock.mockResolvedValue({
+      data: [],
+      meta: { current_page: 1, last_page: 1, per_page: 20, total: 0 },
+    });
+
+    await listBookings({ customerId: "4", toolId: "12", vendorId: "8" });
+    expect(laravelRequestMock.mock.calls[0]?.[0]).toBe(
+      "/api/v1/bookings?customer_id=4&tool_id=12&vendor_id=8",
+    );
+  });
+
+  it("maps payment filters and parses relationship-ready collections", async () => {
+    laravelRequestMock.mockResolvedValue({
+      data: [],
+      meta: { current_page: 1, last_page: 1, per_page: 20, total: 0 },
+    });
+
+    await listPayments({ currency: "EUR", maxAmount: 100, minAmount: 10, status: "paid" });
+    expect(laravelRequestMock.mock.calls[0]?.[0]).toBe(
+      "/api/v1/payments?currency=EUR&max_amount=100&min_amount=10&status=paid",
+    );
   });
 
   it("parses the admin summary contract", async () => {

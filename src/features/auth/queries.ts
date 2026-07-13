@@ -24,7 +24,7 @@ export async function requireUser(nextPath?: string): Promise<User> {
 export async function requireAdmin(nextPath?: string): Promise<User> {
   const user = await requireUser(nextPath);
 
-  if (user.role === "admin") {
+  if (user.role === "admin" && user.status === "active") {
     return user;
   }
 

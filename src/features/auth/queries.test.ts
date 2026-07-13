@@ -54,4 +54,20 @@ describe("requireAdmin", () => {
 
     await expect(requireAdmin("/admin")).rejects.toThrow("redirect:/account");
   });
+
+  it("does not admit inactive administrators", async () => {
+    fetchCurrentUserMock.mockResolvedValue({
+      created_at: null,
+      email: "inactive-admin@example.com",
+      email_verified_at: "2026-07-03T10:00:00Z",
+      id: "3",
+      name: "Inactive admin",
+      phone: null,
+      role: "admin",
+      status: "blocked",
+      updated_at: null,
+    });
+
+    await expect(requireAdmin("/admin")).rejects.toThrow("redirect:/tools");
+  });
 });

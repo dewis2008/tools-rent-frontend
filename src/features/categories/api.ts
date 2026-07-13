@@ -32,6 +32,8 @@ const categoriesResponseSchema = z.union([
 ]);
 
 export type Category = z.infer<typeof categorySchema>;
+export type CreateCategoryInput = Pick<Category, "name" | "slug">;
+export type UpdateCategoryInput = Partial<CreateCategoryInput>;
 
 async function getCategoryPage(page: number) {
   const path = withQuery(getServerEnv().LARAVEL_CATEGORIES_PATH, { page });
@@ -56,4 +58,37 @@ export async function listCategories(): Promise<Category[]> {
   return [firstPage, ...remainingPages]
     .flatMap(({ items }) => items)
     .sort((left, right) => left.name.localeCompare(right.name, "en"));
+}
+
+export async function createCategory(
+  input: CreateCategoryInput,
+): Promise<Category> {
+  const payload = await laravelRequest<unknown>(
+    getServerEnv().LARAVEL_CATEGORIES_PATH,
+    {
+      body: JSON.stringify(input),
+      method: "POST",
+    },
+  );
+
+  return parseApiPayload(categorySchema, payload, "category");
+}
+
+export async function updateCategory(
+  id: string,
+  input: UpdateCategoryInput,
+): Promise<Category> {
+  const path = `${getServerEnv().LARAVEL_CATEGORIES_PATH}/${encodeURIComponent(id)}`;
+  const payload = await laravelRequest<unknown>(path, {
+    body: JSON.stringify(input),
+    method: "PATCH",
+  });
+
+  return parseApiPayload(categorySchema, payload, "category");
+}
+
+export async function deleteCategory(id: string): Promise<void> {
+  const path = `${getServerEnv().LARAVEL_CATEGORIES_PATH}/${encodeURIComponent(id)}`;
+
+  await laravelRequest<void>(path, { method: "DELETE" });
 }
