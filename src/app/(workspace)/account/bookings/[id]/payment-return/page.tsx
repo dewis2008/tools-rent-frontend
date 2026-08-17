@@ -10,6 +10,7 @@ import Link from "next/link";
 
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge";
 import { Button } from "@/components/ui/button";
+import { PaymentReturnPolling } from "@/app/(workspace)/account/bookings/[id]/payment-return/payment-return-polling";
 import { getCustomerBooking } from "@/features/bookings/queries";
 import {
   bookingCanCheckout,
@@ -92,6 +93,8 @@ export default async function PaymentReturnPage({
               </dd>
             </div>
           </dl>
+
+          <PaymentReturnPolling state={state} />
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             {state === "failed" && bookingCanCheckout(booking) ? (
