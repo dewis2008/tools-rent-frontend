@@ -217,6 +217,55 @@ export const en = {
     active: "Active",
     checkoutNote:
       "This reservation remains pending until payment is completed. Pending reservations expire automatically.",
+    cancel: "Cancel booking",
+    cancelDescription: "Cancel this pending reservation before its payment deadline.",
+    cancelSuccess: "Booking cancelled.",
+    cancelUnavailable: "This booking can no longer be cancelled.",
+    cancelling: "Cancelling…",
+    confirmCancel: "Yes, cancel booking",
+    customerState: {
+      title: "Next step",
+      pending: {
+        heading: "Complete payment to confirm this booking.",
+        description:
+          "Use the payment button below before the reservation expires. The exact pickup address unlocks after payment.",
+      },
+      paid: {
+        heading: "Payment complete. Your pickup is confirmed.",
+        description:
+          "Arrive during your rental window. Your exact pickup address is available below.",
+      },
+      active: {
+        heading: "Your rental is active.",
+        description:
+          "Collect the equipment using the pickup details below, then return it by the scheduled end time.",
+      },
+      completed: {
+        heading: "This rental is complete.",
+        description: "No further action is needed for this booking.",
+      },
+      cancelled: {
+        heading: "This booking is cancelled.",
+        description: "No further action is needed for this booking.",
+      },
+      refund_pending: {
+        heading: "Your refund is being processed.",
+        description:
+          "No action is needed while we complete the refund. We will update this booking when it is finished.",
+      },
+      refund_failed: {
+        heading: "Your refund needs attention.",
+        description:
+          "Contact the vendor or support to resolve the refund before taking further action.",
+      },
+    },
+    pickup: {
+      area: "Pickup area",
+      exactAddress: "Exact pickup address",
+      addressUnavailable: "The exact pickup address is not available yet.",
+      addressUnlocks: "The exact pickup address unlocks after payment.",
+      unavailable: "Pickup details are not available for this booking.",
+    },
   },
   checkout: {
     backToBooking: "Back to booking",
@@ -506,6 +555,25 @@ export const en = {
   lockCode: {
     eyebrow: "Access control",
     title: "Lock code",
+    customerTitle: "Access code status",
+    customerStatuses: {
+      none: "Not issued",
+      generated: "Being prepared",
+      sent: "Sent by your vendor",
+      active: "Active",
+      expired: "Expired",
+      revoked: "Revoked",
+    },
+    customerDescriptions: {
+      none: "Your vendor has not issued an access code yet.",
+      generated: "Your access code is being prepared.",
+      sent: "Your vendor has sent the access code for this rental.",
+      active: "Use the access code during the validity window shown below.",
+      expired:
+        "This access code has expired. Contact your vendor if you still need access.",
+      revoked:
+        "This access code was revoked. Contact your vendor for next steps.",
+    },
     none: "No lock code configured yet.",
     noneDescription:
       "Create a lock code so the customer can access the equipment during the rental window.",
@@ -535,6 +603,9 @@ export const en = {
     reveal: "Reveal code",
     revealing: "Revealing…",
     revealed: "Revealed code",
+    copy: "Copy code",
+    copied: "Code copied.",
+    copyUnavailable: "The code could not be copied.",
     revealUnavailable:
       "The code can only be revealed while the rental is active and within the validity window.",
     revoke: "Revoke",
