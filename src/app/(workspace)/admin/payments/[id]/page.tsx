@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PaymentRefundControls } from "@/app/(workspace)/admin/payments/[id]/payment-refund-controls";
 import { AdminDefinitionList, AdminDetailSection } from "@/components/admin/admin-detail-section";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
@@ -20,7 +21,7 @@ export default async function AdminPaymentDetailPage({ params }: { params: Promi
   return (
     <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
       <Link className="eyebrow inline-flex items-center gap-1.5 text-muted-foreground hover:text-charcoal" href="/admin/payments"><ArrowLeft className="size-3.5" /> Payments</Link>
-      <div className="mt-5"><AdminPageHeader description={`Booking #${payment.booking_id} · ${payment.provider}`} eyebrow="Payment record" title={`Payment #${payment.id}`} /></div>
+      <div className="mt-5"><AdminPageHeader actions={payment.status === "refund_failed" ? <PaymentRefundControls bookingId={payment.booking_id} paymentId={payment.id} /> : undefined} description={`Booking #${payment.booking_id} · ${payment.provider}`} eyebrow="Payment record" title={`Payment #${payment.id}`} /></div>
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <AdminDetailSection title="Provider status"><AdminDefinitionList items={[
           { label: "Payment status", value: <PaymentStatusBadge status={payment.status} /> },

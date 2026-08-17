@@ -62,6 +62,9 @@ const stripeIntentResponseSchema = z.object({
 
 export type Payment = z.infer<typeof paymentSchema>;
 export type StripeIntentResult = z.infer<typeof stripeIntentResponseSchema>;
+export type UpdatePaymentInput = {
+  status: Extract<Payment["status"], "failed" | "paid" | "pending" | "refunded">;
+};
 export type PaymentListParameters = {
   currency?: string;
   maxAmount?: number;
@@ -126,6 +129,19 @@ export async function getPayment(id: string): Promise<Payment> {
   const payload = await laravelRequest<unknown>(path);
 
   return parseApiPayload(paymentSchema, payload, "payment");
+}
+
+export async function updatePayment(
+  id: string,
+  input: UpdatePaymentInput,
+): Promise<Payment> {
+  const path = `${getServerEnv().LARAVEL_PAYMENTS_PATH}/${encodeURIComponent(id)}`;
+  const payload = await laravelRequest<unknown>(path, {
+    body: JSON.stringify(input),
+    method: "PATCH",
+  });
+
+  return parseApiPayload(paymentSchema, payload, "updated payment");
 }
 
 export async function createPayment(bookingId: string): Promise<Payment> {
