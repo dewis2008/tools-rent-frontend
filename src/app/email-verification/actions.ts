@@ -14,7 +14,7 @@ import {
   parseVerificationUrl,
 } from "@/features/auth/verification-url";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type VerificationActionResult =
   | { ok: true; result: EmailVerificationResponse }
@@ -59,7 +59,7 @@ export async function verifyEmailAction(
         return { ok: false, message: en.emailVerification.invalid };
       }
 
-      return { ok: false, message: error.message };
+      return { ok: false, message: getLaravelErrorMessage(error) };
     }
 
     return { ok: false, message: en.auth.unavailable };
@@ -87,7 +87,7 @@ export async function resendVerificationAction(
     if (error instanceof LaravelApiError) {
       return {
         ok: false,
-        message: error.message,
+        message: getLaravelErrorMessage(error),
         fieldErrors: { email: error.validationErrors?.email?.[0] },
       };
     }

@@ -18,7 +18,10 @@ export function DeleteToolButton({ toolId }: { toolId: string }) {
           const result = await deleteToolAction(toolId);
           if (!result.ok) {
             setMessage(result.message);
+            return;
           }
+
+          window.location.assign("/vendor/tools");
         }}
       >
         {en.tool.form.delete}

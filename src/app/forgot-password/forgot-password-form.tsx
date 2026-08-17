@@ -66,7 +66,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form className="mt-7 space-y-4" noValidate onSubmit={onSubmit}>
+    <form aria-busy={isPending} className="mt-7 space-y-4" noValidate onSubmit={onSubmit}>
       <div>
         <label className="text-xs font-semibold" htmlFor="email">
           {en.forgotPassword.emailLabel}
@@ -97,6 +97,9 @@ export function ForgotPasswordForm() {
       <Button className="h-10 w-full" disabled={isPending} type="submit">
         {isPending ? en.forgotPassword.pending : en.forgotPassword.button}
       </Button>
+      <span aria-live="polite" className="sr-only">
+        {isPending ? en.forgotPassword.pending : ""}
+      </span>
     </form>
   );
 }

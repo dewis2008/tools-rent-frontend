@@ -22,6 +22,7 @@ export function UserEditor({ user }: { user: User }) {
   return (
     <div className="space-y-5">
       <form
+        aria-busy={isPending}
         className="grid gap-4 p-4 sm:grid-cols-2"
         noValidate
         onSubmit={(event) => {
@@ -58,6 +59,9 @@ export function UserEditor({ user }: { user: User }) {
             {isPending ? "Saving…" : "Save changes"}
           </Button>
         </div>
+        <span aria-live="polite" className="sr-only">
+          {isPending ? "Saving…" : ""}
+        </span>
         {result ? (
           <p className={result.ok ? "sm:col-span-2 text-xs text-forest" : "sm:col-span-2 text-xs text-destructive"} role={result.ok ? "status" : "alert"}>
             {result.message}

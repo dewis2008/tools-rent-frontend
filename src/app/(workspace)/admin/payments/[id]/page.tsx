@@ -7,6 +7,7 @@ import { AdminDefinitionList, AdminDetailSection } from "@/components/admin/admi
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge";
+import { getBooking } from "@/features/bookings/api";
 import { getPayment } from "@/features/payments/api";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import { isMissingResourceError } from "@/lib/server/laravel";
@@ -16,7 +17,20 @@ export const dynamic = "force-dynamic";
 export default async function AdminPaymentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   let payment;
-  try { payment = await getPayment(id); } catch (error) { if (isMissingResourceError(error)) notFound(); throw error; }
+  try {
+    payment = await getPayment(id);
+  } catch (error) {
+    if (isMissingResourceError(error)) notFound();
+    throw error;
+  }
+
+  let booking;
+  try {
+    booking = await getBooking(payment.booking_id);
+  } catch (error) {
+    if (isMissingResourceError(error)) notFound();
+    throw error;
+  }
 
   return (
     <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
@@ -38,16 +52,16 @@ export default async function AdminPaymentDetailPage({ params }: { params: Promi
           { label: "Last updated", value: formatDateTime(payment.updated_at) ?? "—" },
         ]} /></AdminDetailSection>
         <AdminDetailSection title="Linked booking"><AdminDefinitionList items={[
-          { label: "Booking", value: `#${payment.booking?.id ?? payment.booking_id}` },
-          { label: "Booking state", value: payment.booking ? <BookingStatusBadge status={payment.booking.status} /> : "—" },
-          { label: "Equipment", value: payment.tool?.title ?? (payment.booking ? `Tool #${payment.booking.tool_id}` : "—") },
-          { label: "Rental window", value: payment.booking ? `${formatDateTime(payment.booking.start_at) ?? "—"} → ${formatDateTime(payment.booking.end_at) ?? "—"}` : "—" },
-          { label: "Booking total", value: payment.booking ? formatCurrency(payment.booking.total_amount) : "—" },
+          { label: "Booking", value: `#${booking.id}` },
+          { label: "Booking state", value: <BookingStatusBadge status={booking.status} /> },
+          { label: "Equipment", value: booking.tool?.title ?? `Tool #${booking.tool_id}` },
+          { label: "Rental window", value: `${formatDateTime(booking.start_at) ?? "—"} → ${formatDateTime(booking.end_at) ?? "—"}` },
+          { label: "Booking total", value: formatCurrency(booking.total_amount) },
         ]} /></AdminDetailSection>
         <AdminDetailSection title="Participants"><AdminDefinitionList items={[
           { label: "Customer", value: payment.customer?.name ?? `Customer #${payment.customer_id}` },
           { label: "Customer email", value: payment.customer?.email ?? "—" },
-          { label: "Vendor", value: payment.vendor?.business_name ?? (payment.booking ? `Vendor #${payment.booking.vendor_id}` : "—") },
+          { label: "Vendor", value: booking.vendor?.business_name ?? `Vendor #${booking.vendor_id}` },
         ]} /></AdminDetailSection>
       </div>
     </main>

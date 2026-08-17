@@ -1,17 +1,14 @@
 "use client";
 
 import { Ban, CheckCheck, PackageCheck } from "lucide-react";
-import { useActionState } from "react";
+import { useState, type FormEvent } from "react";
 
 import {
   transitionVendorBookingAction,
-  type VendorBookingActionState,
 } from "@/app/(workspace)/vendor/bookings/[id]/actions";
 import { Button } from "@/components/ui/button";
 import type { VendorBookingAction } from "@/features/bookings/vendor-state";
 import { en } from "@/i18n/messages/en";
-
-const initialState: VendorBookingActionState = {};
 
 const actionContent = {
   active: {
@@ -41,8 +38,25 @@ export function BookingActions({
   actions: VendorBookingAction[];
   bookingId: string;
 }) {
-  const action = transitionVendorBookingAction.bind(null, bookingId);
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, setState] = useState<{ message?: string; ok?: boolean }>({});
+  const [isPending, setIsPending] = useState(false);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsPending(true);
+
+    const formData = new FormData(event.currentTarget);
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+
+    if (submitter instanceof HTMLButtonElement) {
+      formData.set(submitter.name, submitter.value);
+    }
+
+    void transitionVendorBookingAction(bookingId, state, formData)
+      .then(setState)
+      .catch(() => setState({ message: en.vendor.rentals.actionFailed, ok: false }))
+      .finally(() => setIsPending(false));
+  };
 
   if (actions.length === 0) return null;
 
@@ -51,7 +65,7 @@ export function BookingActions({
       <div className="border-b border-charcoal/20 bg-charcoal px-4 py-3 text-bone">
         <h2 className="text-sm font-semibold">{en.vendor.rentals.update}</h2>
       </div>
-      <form action={formAction} className="space-y-3 p-4">
+      <form aria-busy={isPending} className="space-y-3 p-4" onSubmit={handleSubmit}>
         {actions.map((status) => {
           const content = actionContent[status];
           const Icon = content.icon;
@@ -87,6 +101,9 @@ export function BookingActions({
             {state.message}
           </p>
         ) : null}
+        <span aria-live="polite" className="sr-only">
+          {isPending ? en.vendor.rentals.updating : ""}
+        </span>
       </form>
     </section>
   );

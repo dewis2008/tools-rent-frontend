@@ -11,7 +11,7 @@ import {
   type VendorProfileInput,
 } from "@/features/vendors/schema";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type VendorProfileEditActionResult =
   | {
@@ -66,7 +66,7 @@ export async function updateVendorProfileAction(
     if (error instanceof LaravelApiError) {
       return {
         ok: false,
-        message: error.message,
+        message: getLaravelErrorMessage(error),
         fieldErrors: {
           business_name: error.validationErrors?.business_name?.[0],
           company_code: error.validationErrors?.company_code?.[0],

@@ -8,7 +8,7 @@ import { accountProfileSchema, type AccountProfileInput } from "@/features/users
 import { updateUser } from "@/features/users/api";
 import { en } from "@/i18n/messages/en";
 import { clearSession } from "@/lib/server/session";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type AccountProfileActionResult =
   | { ok: true; message: string }
@@ -53,7 +53,7 @@ export async function updateAccountProfileAction(
     if (error instanceof LaravelApiError) {
       return {
         ok: false,
-        message: error.message,
+        message: getLaravelErrorMessage(error),
         fieldErrors: {
           email: error.validationErrors?.email?.[0],
           name: error.validationErrors?.name?.[0],

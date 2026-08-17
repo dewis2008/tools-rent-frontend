@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 
@@ -30,6 +31,7 @@ type SubmitOutcome = {
   ok: boolean;
   message?: string;
   fieldErrors?: ToolFormErrors;
+  toolId?: string;
 };
 
 function buildDefaultValues(
@@ -54,6 +56,7 @@ export function ToolForm({
   mode,
   toolId,
 }: ToolFormProps) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -76,7 +79,7 @@ export function ToolForm({
       if (mode === "create") {
         const result = await createToolAction(values);
         outcome = result.ok
-          ? { ok: true }
+          ? { ok: true, toolId: result.toolId }
           : { ok: false, message: result.message, fieldErrors: result.fieldErrors };
       } else {
         const result = await updateToolAction(toolId ?? "", values);
@@ -86,6 +89,11 @@ export function ToolForm({
       }
 
       if (outcome.ok) {
+        if (mode === "create" && outcome.toolId) {
+          router.push(`/vendor/tools/${outcome.toolId}`);
+          return;
+        }
+
         setSuccessMessage(outcome.message ?? null);
         setFormError(null);
         return;
@@ -103,7 +111,7 @@ export function ToolForm({
   });
 
   return (
-    <form className="space-y-4" noValidate onSubmit={onSubmit}>
+    <form aria-busy={isPending} className="space-y-4" noValidate onSubmit={onSubmit}>
       <Field
         error={errors.title?.message}
         id="title"
@@ -208,6 +216,9 @@ export function ToolForm({
             ? en.tool.form.create
             : en.tool.form.save}
       </Button>
+      <span aria-live="polite" className="sr-only">
+        {isPending ? en.tool.form.creating : ""}
+      </span>
     </form>
   );
 }

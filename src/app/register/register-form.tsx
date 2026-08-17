@@ -122,7 +122,7 @@ export function RegisterForm() {
   ];
 
   return (
-    <form className="mt-7 space-y-4" noValidate onSubmit={onSubmit}>
+    <form aria-busy={isPending} className="mt-7 space-y-4" noValidate onSubmit={onSubmit}>
       <fieldset>
         <legend className="text-xs font-semibold">{en.register.roleLabel}</legend>
         <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
@@ -185,6 +185,9 @@ export function RegisterForm() {
       <Button className="h-10 w-full" disabled={isPending} type="submit">
         {isPending ? en.register.pending : en.common.createAccount}
       </Button>
+      <span aria-live="polite" className="sr-only">
+        {isPending ? en.register.pending : ""}
+      </span>
     </form>
   );
 }

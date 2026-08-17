@@ -3,7 +3,11 @@
 import { getServerEnv } from "@/config/env";
 import { registerSchema, type RegisterInput } from "@/features/auth/schema";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError, laravelRequest } from "@/lib/server/laravel";
+import {
+  getLaravelErrorMessage,
+  LaravelApiError,
+  laravelRequest,
+} from "@/lib/server/laravel";
 
 export type RegisterActionResult =
   | { ok: true; message: string }
@@ -50,7 +54,7 @@ export async function registerAction(
     if (error instanceof LaravelApiError) {
       return {
         ok: false,
-        message: error.message,
+        message: getLaravelErrorMessage(error),
         fieldErrors: {
           email: error.validationErrors?.email?.[0],
           name: error.validationErrors?.name?.[0],

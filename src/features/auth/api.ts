@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { z } from "zod";
 
 import { getServerEnv } from "@/config/env";
@@ -42,11 +43,11 @@ export type VerifyEmailInput = {
   signature: string;
 };
 
-export async function fetchCurrentUser(): Promise<User> {
+export const fetchCurrentUser = cache(async (): Promise<User> => {
   const payload = await laravelRequest<unknown>(getServerEnv().LARAVEL_ME_PATH);
 
   return parseApiPayload(userSchema, payload, "authenticated user");
-}
+});
 
 export async function requestPasswordReset(
   email: string,

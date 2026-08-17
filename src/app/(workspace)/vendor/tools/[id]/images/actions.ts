@@ -11,7 +11,7 @@ import {
 import { getTool } from "@/features/tools/api";
 import { getMyVendorProfile } from "@/features/vendors/api";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type ToolImageActionResult =
   | { ok: true; message: string }
@@ -62,7 +62,7 @@ export async function uploadToolImageAction(
     await createToolImage({
       image: file,
       tool_id: tool.id,
-      is_main: isFirstImage || undefined,
+      is_main: isFirstImage,
     });
   } catch (error) {
     if (error instanceof LaravelApiError) {
@@ -70,7 +70,7 @@ export async function uploadToolImageAction(
         return { ok: false, message: en.form.unknownError };
       }
 
-      return { ok: false, message: error.message };
+      return { ok: false, message: getLaravelErrorMessage(error) };
     }
 
     return { ok: false, message: en.form.unknownError };
@@ -96,7 +96,7 @@ export async function setMainToolImageAction(
         return { ok: false, message: en.form.unknownError };
       }
 
-      return { ok: false, message: error.message };
+      return { ok: false, message: getLaravelErrorMessage(error) };
     }
 
     return { ok: false, message: en.form.unknownError };
@@ -122,7 +122,7 @@ export async function deleteToolImageAction(
         return { ok: false, message: en.form.unknownError };
       }
 
-      return { ok: false, message: error.message };
+      return { ok: false, message: getLaravelErrorMessage(error) };
     }
 
     return { ok: false, message: en.form.unknownError };

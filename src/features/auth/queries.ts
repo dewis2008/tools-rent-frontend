@@ -3,7 +3,24 @@ import "server-only";
 import { redirect } from "next/navigation";
 
 import { fetchCurrentUser, type User } from "@/features/auth/api";
+import { getSessionToken } from "@/lib/server/session";
 import { isAuthenticationError } from "@/lib/server/laravel";
+
+export async function getOptionalUser(): Promise<User | null> {
+  if (!(await getSessionToken())) {
+    return null;
+  }
+
+  try {
+    return await fetchCurrentUser();
+  } catch (error) {
+    if (isAuthenticationError(error)) {
+      return null;
+    }
+
+    throw error;
+  }
+}
 
 export async function requireUser(nextPath?: string): Promise<User> {
   try {

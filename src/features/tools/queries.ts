@@ -1,6 +1,7 @@
 import "server-only";
 
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 
 import { requireVendor } from "@/features/auth/queries";
 import {
@@ -20,7 +21,7 @@ export async function getPublicTools(parameters: ToolListParameters = {}) {
   return listTools(parameters, "optional");
 }
 
-export async function getPublicTool(id: string) {
+export const getPublicTool = cache(async (id: string) => {
   try {
     return await getTool(id, "optional");
   } catch (error) {
@@ -30,7 +31,7 @@ export async function getPublicTool(id: string) {
 
     throw error;
   }
-}
+});
 
 export async function checkPublicToolAvailability(
   id: string,

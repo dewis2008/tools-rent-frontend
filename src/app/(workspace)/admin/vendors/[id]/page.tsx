@@ -6,6 +6,7 @@ import { VendorDecisionControls } from "@/app/(workspace)/admin/vendors/vendor-d
 import { AdminDefinitionList, AdminDetailSection } from "@/components/admin/admin-detail-section";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { AdminStatusBadge } from "@/components/admin/admin-status-badge";
+import { getUser } from "@/features/users/api";
 import { getVendor } from "@/features/vendors/api";
 import { formatDateTime } from "@/lib/format";
 import { isMissingResourceError } from "@/lib/server/laravel";
@@ -15,7 +16,20 @@ export const dynamic = "force-dynamic";
 export default async function AdminVendorDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   let vendor;
-  try { vendor = await getVendor(id); } catch (error) { if (isMissingResourceError(error)) notFound(); throw error; }
+  try {
+    vendor = await getVendor(id);
+  } catch (error) {
+    if (isMissingResourceError(error)) notFound();
+    throw error;
+  }
+
+  let owner;
+  try {
+    owner = await getUser(vendor.user_id);
+  } catch (error) {
+    if (isMissingResourceError(error)) notFound();
+    throw error;
+  }
 
   return (
     <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
@@ -31,11 +45,11 @@ export default async function AdminVendorDetailPage({ params }: { params: Promis
           { label: "Last updated", value: formatDateTime(vendor.updated_at) ?? "—" },
         ]} /></AdminDetailSection>
         <AdminDetailSection title="Owner identity"><AdminDefinitionList items={[
-          { label: "Name", value: vendor.user?.name ?? "Owner relationship unavailable" },
-          { label: "Email", value: vendor.user?.email ?? "—" },
-          { label: "Phone", value: vendor.user?.phone ?? "—" },
-          { label: "Email verification", value: vendor.user?.email_verified_at ? formatDateTime(vendor.user.email_verified_at) : "Unverified" },
-          { label: "Account status", value: vendor.user ? <AdminStatusBadge status={vendor.user.status} /> : "—" },
+          { label: "Name", value: owner.name },
+          { label: "Email", value: owner.email },
+          { label: "Phone", value: owner.phone ?? "—" },
+          { label: "Email verification", value: owner.email_verified_at ? formatDateTime(owner.email_verified_at) : "Unverified" },
+          { label: "Account status", value: <AdminStatusBadge status={owner.status} /> },
           { label: "Owner ID", value: vendor.user_id },
         ]} /></AdminDetailSection>
       </div>

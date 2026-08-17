@@ -9,7 +9,7 @@ import {
   type VendorBookingAction,
 } from "@/features/bookings/vendor-state";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type VendorBookingActionState = {
   message?: string;
@@ -38,7 +38,7 @@ export async function transitionVendorBookingAction(
     await updateBookingStatus(booking.id, status);
   } catch (error) {
     if (error instanceof LaravelApiError) {
-      return { message: error.message, ok: false };
+      return { message: getLaravelErrorMessage(error), ok: false };
     }
 
     throw error;

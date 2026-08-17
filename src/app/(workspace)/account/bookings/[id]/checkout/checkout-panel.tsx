@@ -89,6 +89,9 @@ export function CheckoutPanel({ bookingId }: { bookingId: string }) {
         <CreditCard data-icon="inline-start" />
         {isPending ? en.checkout.preparing : en.checkout.prepare}
       </Button>
+      <span aria-live="polite" className="sr-only">
+        {isPending ? en.checkout.preparing : ""}
+      </span>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import {
 } from "@/features/payments/api";
 import { bookingCanCheckout } from "@/features/payments/state";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type CheckoutPreparation =
   | { ok: true; clientSecret: string; paymentId: string }
@@ -33,7 +33,7 @@ export async function prepareCheckoutAction(
         return {
           message:
             error instanceof LaravelApiError
-              ? error.message
+              ? getLaravelErrorMessage(error)
               : en.auth.unavailable,
           ok: false,
         };
@@ -43,7 +43,7 @@ export async function prepareCheckoutAction(
       payment = booking.payment;
 
       if (!payment) {
-        return { message: error.message, ok: false };
+        return { message: getLaravelErrorMessage(error), ok: false };
       }
     }
   }
@@ -67,7 +67,9 @@ export async function prepareCheckoutAction(
   } catch (error) {
     return {
       message:
-        error instanceof LaravelApiError ? error.message : en.auth.unavailable,
+        error instanceof LaravelApiError
+          ? getLaravelErrorMessage(error)
+          : en.auth.unavailable,
       ok: false,
     };
   }

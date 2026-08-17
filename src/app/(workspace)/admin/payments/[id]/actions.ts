@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/features/auth/queries";
 import { updatePayment } from "@/features/payments/api";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type RetryRefundActionResult = {
   message: string;
@@ -32,7 +32,7 @@ export async function retryRefundAction(
     return { message: "Refund retry scheduled.", ok: true };
   } catch (error) {
     if (error instanceof LaravelApiError) {
-      return { message: error.message, ok: false };
+      return { message: getLaravelErrorMessage(error), ok: false };
     }
 
     throw error;

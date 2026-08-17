@@ -8,7 +8,11 @@ import { en } from "@/i18n/messages/en";
 export function ErrorPanel({ reset }: { reset: () => void }) {
   return (
     <div className="grid min-h-[70vh] place-items-center px-5 py-16">
-      <section className="w-full max-w-xl border border-charcoal/30 bg-bone-light">
+      <section
+        aria-live="assertive"
+        className="w-full max-w-xl border border-charcoal/30 bg-bone-light"
+        role="alert"
+      >
         <div className="flex items-center gap-2 border-b border-charcoal/25 bg-charcoal px-4 py-2 text-bone">
           <TriangleAlert className="size-4 text-amber" />
           <p className="font-mono text-[10px] uppercase tracking-[0.14em]">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,16 @@ export function AdminConfirmButton({
   const [armed, setArmed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const triggerId = useId();
+  const wasArmed = useRef(false);
+
+  useEffect(() => {
+    if (!armed && wasArmed.current) {
+      document.getElementById(triggerId)?.focus();
+    }
+
+    wasArmed.current = armed;
+  }, [armed, triggerId]);
 
   if (armed) {
     return (
@@ -40,6 +50,7 @@ export function AdminConfirmButton({
         </p>
         <div className="mt-2 flex items-center gap-1.5">
           <Button
+            autoFocus
             disabled={isPending}
             onClick={() => {
               startTransition(async () => {
@@ -63,6 +74,9 @@ export function AdminConfirmButton({
           >
             {cancelLabel}
           </Button>
+          <span aria-live="polite" className="sr-only">
+            {isPending ? "Working…" : ""}
+          </span>
         </div>
         {message ? (
           <p
@@ -83,6 +97,7 @@ export function AdminConfirmButton({
     <Button
       className={className}
       disabled={disabled}
+      id={triggerId}
       onClick={() => {
         setMessage(null);
         setArmed(true);

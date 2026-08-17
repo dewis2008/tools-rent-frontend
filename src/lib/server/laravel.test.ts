@@ -12,6 +12,7 @@ import {
 } from "vitest";
 
 import {
+  getLaravelErrorMessage,
   isPolicyDeniedError,
   LaravelApiError,
   laravelRequest,
@@ -106,11 +107,18 @@ describe("laravelRequest", () => {
       ),
     );
 
-    await expect(laravelRequest("/api/tools")).rejects.toMatchObject({
+    const error = await laravelRequest("/api/tools").catch(
+      (reason: unknown) => reason,
+    );
+
+    expect(error).toMatchObject({
       code: "rate_limited",
       retryAfter: "30",
       status: 429,
     });
+    expect(getLaravelErrorMessage(error as LaravelApiError)).toBe(
+      "Slow down. Try again in 30 seconds.",
+    );
   });
 
   it("preserves backend error codes without treating account state as policy denial", async () => {

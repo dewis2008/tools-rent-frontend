@@ -42,6 +42,7 @@ function CategoryForm({ category, onDone }: { category?: Category; onDone?: () =
 
   return (
     <form
+      aria-busy={isPending}
       className="grid gap-2 sm:grid-cols-[minmax(10rem,1fr)_minmax(10rem,1fr)_auto]"
       onSubmit={(event) => {
         event.preventDefault();
@@ -65,6 +66,9 @@ function CategoryForm({ category, onDone }: { category?: Category; onDone?: () =
         {category ? <Pencil data-icon="inline-start" /> : <Plus data-icon="inline-start" />}
         {isPending ? "Saving…" : category ? "Save" : "Add category"}
       </Button>
+      <span aria-live="polite" className="sr-only">
+        {isPending ? "Saving…" : ""}
+      </span>
       {result ? (
         <p
           className={result.ok ? "sm:col-span-3 text-xs text-forest" : "sm:col-span-3 text-xs text-destructive"}

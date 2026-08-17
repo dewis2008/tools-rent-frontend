@@ -47,7 +47,7 @@ export function CustomerLockCodeReveal({ bookingId }: { bookingId: string }) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div aria-busy={isPending} className="flex flex-col gap-3">
       {revealedCode ? (
         <div className="border border-forest/30 bg-forest/8 p-3">
           <p className="eyebrow text-forest">{en.lockCode.revealed}</p>
@@ -90,6 +90,9 @@ export function CustomerLockCodeReveal({ bookingId }: { bookingId: string }) {
           {feedback.text}
         </p>
       ) : null}
+      <span aria-live="polite" className="sr-only">
+        {isPending ? en.lockCode.revealing : ""}
+      </span>
     </div>
   );
 }

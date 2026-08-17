@@ -95,7 +95,7 @@ export function ResetPasswordForm({
   ];
 
   return (
-    <form className="mt-7 space-y-4" noValidate onSubmit={onSubmit}>
+    <form aria-busy={isPending} className="mt-7 space-y-4" noValidate onSubmit={onSubmit}>
       <input type="hidden" value={token} {...register("token")} />
 
       {fields.map((field) => (
@@ -129,6 +129,9 @@ export function ResetPasswordForm({
       <Button className="h-10 w-full" disabled={isPending} type="submit">
         {isPending ? en.resetPassword.pending : en.resetPassword.button}
       </Button>
+      <span aria-live="polite" className="sr-only">
+        {isPending ? en.resetPassword.pending : ""}
+      </span>
     </form>
   );
 }

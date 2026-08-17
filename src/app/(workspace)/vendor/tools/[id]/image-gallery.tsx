@@ -1,7 +1,7 @@
 "use client";
 
 import { ImageIcon, Trash2, Upload } from "lucide-react";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import {
   deleteToolImageAction,
@@ -27,8 +27,8 @@ export function ImageGallery({
   toolId: string;
   toolTitle: string;
 }) {
-  const [uploadPending, startUpload] = useTransition();
-  const [mainPending, startMain] = useTransition();
+  const [uploadPending, setUploadPending] = useState(false);
+  const [mainPending, setMainPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -53,19 +53,27 @@ export function ImageGallery({
     const formData = new FormData();
     formData.set("image", file);
 
-    startUpload(async () => {
-      const result = await uploadToolImageAction(toolId, formData);
-      setMessage(result.ok ? null : result.message);
-    });
+    setUploadPending(true);
+    void uploadToolImageAction(toolId, formData)
+      .then((result) => {
+        setMessage(result.ok ? null : result.message);
+      })
+      .finally(() => {
+        setUploadPending(false);
+      });
   };
 
   const handleSetMain = (imageId: string) => {
     setMessage(null);
 
-    startMain(async () => {
-      const result = await setMainToolImageAction(toolId, imageId);
-      setMessage(result.ok ? null : result.message);
-    });
+    setMainPending(true);
+    void setMainToolImageAction(toolId, imageId)
+      .then((result) => {
+        setMessage(result.ok ? null : result.message);
+      })
+      .finally(() => {
+        setMainPending(false);
+      });
   };
 
   const handleDelete = (imageId: string) => async () => {
@@ -104,6 +112,13 @@ export function ImageGallery({
           {message}
         </p>
       ) : null}
+      <span aria-live="polite" className="sr-only">
+        {uploadPending
+          ? en.tool.images.uploading
+          : mainPending
+            ? "Setting main image…"
+            : ""}
+      </span>
 
       {images.length === 0 ? (
         <EmptyState
