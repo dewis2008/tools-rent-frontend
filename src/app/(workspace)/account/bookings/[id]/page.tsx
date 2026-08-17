@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
-import { ArrowLeft, CalendarRange, Clock3, CreditCard, MapPin, ReceiptText, Store } from "lucide-react";
+import { ArrowLeft, CalendarRange, Clock3, CreditCard, KeyRound, MapPin, ReceiptText, Store } from "lucide-react";
 import Link from "next/link";
 
+import { CustomerLockCodeReveal } from "@/app/(workspace)/account/bookings/[id]/customer-lock-code-reveal";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { CancelBookingButton } from "@/app/(workspace)/account/bookings/[id]/cancel-booking-button";
+import {
+  bookingCanCancel,
+  customerPickupAddressIsAvailable,
+  getCustomerBookingState,
+  getCustomerLockCodeState,
+} from "@/features/bookings/customer-state";
 import { getCustomerBooking } from "@/features/bookings/queries";
 import { bookingCanCheckout } from "@/features/payments/state";
 import { en } from "@/i18n/messages/en";
@@ -12,10 +21,22 @@ import { formatCurrency, formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: en.account.bookings };
 
+const lockCodeTones = {
+  none: "warning",
+  generated: "warning",
+  sent: "good",
+  active: "good",
+  expired: "neutral",
+  revoked: "danger",
+} as const;
+
 export default async function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const booking = await getCustomerBooking(id);
   const canCheckout = bookingCanCheckout(booking);
+  const customerState = getCustomerBookingState(booking);
+  const hasPickupAddress = customerPickupAddressIsAvailable(booking);
+  const lockCodeState = getCustomerLockCodeState(booking);
 
   return (
     <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
@@ -38,32 +59,92 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
         </div>
       </header>
 
-      <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <section className="border border-charcoal/25 bg-bone-light">
-          <div className="border-b border-charcoal/20 p-5">
-            <p className="eyebrow text-muted-foreground">{en.booking.tool}</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em]">{booking.tool?.title}</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{booking.tool?.description}</p>
-          </div>
-          <dl className="grid sm:grid-cols-2">
-            <div className="border-b border-charcoal/15 p-4 sm:border-r">
-              <dt className="eyebrow text-muted-foreground">{en.booking.start}</dt>
-              <dd className="mt-2 flex items-center gap-2 text-sm font-semibold"><CalendarRange className="size-4 text-forest" /> {formatDateTime(booking.start_at)}</dd>
+      <section className="mt-6 border border-forest/30 bg-forest/5 p-5" aria-labelledby="booking-next-step">
+        <p className="eyebrow text-forest">{en.booking.customerState.title}</p>
+        <h2 id="booking-next-step" className="mt-2 text-xl font-semibold tracking-[-0.03em]">
+          {en.booking.customerState[customerState].heading}
+        </h2>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+          {en.booking.customerState[customerState].description}
+        </p>
+      </section>
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex flex-col gap-5">
+          <section className="border border-charcoal/25 bg-bone-light">
+            <div className="border-b border-charcoal/20 p-5">
+              <p className="eyebrow text-muted-foreground">{en.booking.tool}</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em]">{booking.tool?.title}</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{booking.tool?.description}</p>
             </div>
-            <div className="border-b border-charcoal/15 p-4">
-              <dt className="eyebrow text-muted-foreground">{en.booking.end}</dt>
-              <dd className="mt-2 flex items-center gap-2 text-sm font-semibold"><CalendarRange className="size-4 text-forest" /> {formatDateTime(booking.end_at)}</dd>
+            <dl className="grid sm:grid-cols-2">
+              <div className="border-b border-charcoal/15 p-4 sm:border-r">
+                <dt className="eyebrow text-muted-foreground">{en.booking.start}</dt>
+                <dd className="mt-2 flex items-center gap-2 text-sm font-semibold"><CalendarRange className="size-4 text-forest" /> {formatDateTime(booking.start_at)}</dd>
+              </div>
+              <div className="border-b border-charcoal/15 p-4">
+                <dt className="eyebrow text-muted-foreground">{en.booking.end}</dt>
+                <dd className="mt-2 flex items-center gap-2 text-sm font-semibold"><CalendarRange className="size-4 text-forest" /> {formatDateTime(booking.end_at)}</dd>
+              </div>
+              <div className="border-b border-charcoal/15 p-4 sm:border-r sm:border-b-0">
+                <dt className="eyebrow text-muted-foreground">Vendor</dt>
+                <dd className="mt-2 flex items-center gap-2 text-sm font-semibold"><Store className="size-4 text-forest" /> {booking.vendor?.business_name}</dd>
+              </div>
+              <div className="p-4">
+                <dt className="eyebrow text-muted-foreground">
+                  {hasPickupAddress ? en.booking.pickup.exactAddress : en.booking.pickup.area}
+                </dt>
+                <dd className="mt-2 flex items-start gap-2 text-sm font-semibold">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-forest" />
+                  <span>
+                    {hasPickupAddress
+                      ? booking.tool?.address ?? en.booking.pickup.addressUnavailable
+                      : booking.tool?.city ?? en.booking.pickup.unavailable}
+                    {!hasPickupAddress ? (
+                      <span className="mt-1 block text-xs font-normal leading-5 text-muted-foreground">
+                        {booking.status === "pending"
+                          ? en.booking.pickup.addressUnlocks
+                          : en.booking.pickup.unavailable}
+                      </span>
+                    ) : null}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="border border-charcoal/25 bg-bone-light" aria-labelledby="lock-code-status">
+            <div className="flex items-center justify-between gap-3 border-b border-charcoal/20 p-5">
+              <div className="flex items-center gap-2">
+                <KeyRound className="size-4 text-forest" />
+                <h2 id="lock-code-status" className="text-lg font-semibold tracking-[-0.03em]">
+                  {en.lockCode.customerTitle}
+                </h2>
+              </div>
+              <StatusBadge tone={lockCodeTones[lockCodeState]}>
+                {en.lockCode.customerStatuses[lockCodeState]}
+              </StatusBadge>
             </div>
-            <div className="border-b border-charcoal/15 p-4 sm:border-r sm:border-b-0">
-              <dt className="eyebrow text-muted-foreground">Vendor</dt>
-              <dd className="mt-2 flex items-center gap-2 text-sm font-semibold"><Store className="size-4 text-forest" /> {booking.vendor?.business_name}</dd>
+            <div className="p-5">
+              <p className="text-sm leading-6 text-muted-foreground">
+                {en.lockCode.customerDescriptions[lockCodeState]}
+              </p>
+              {booking.lock_code ? (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  {en.lockCode.validRange(
+                    formatDateTime(booking.lock_code.valid_from) ?? "—",
+                    formatDateTime(booking.lock_code.valid_until) ?? "—",
+                  )}
+                </p>
+              ) : null}
+              {lockCodeState === "active" ? (
+                <div className="mt-4">
+                  <CustomerLockCodeReveal bookingId={booking.id} />
+                </div>
+              ) : null}
             </div>
-            <div className="p-4">
-              <dt className="eyebrow text-muted-foreground">{en.tool.pickup}</dt>
-              <dd className="mt-2 flex items-center gap-2 text-sm font-semibold"><MapPin className="size-4 text-forest" /> {booking.tool?.address ?? booking.tool?.city}</dd>
-            </div>
-          </dl>
-        </section>
+          </section>
+        </div>
 
         <aside className="h-fit border border-charcoal/25 bg-bone-light">
           <div className="flex items-center gap-2 border-b border-charcoal/20 bg-charcoal px-4 py-3 text-bone">
@@ -93,6 +174,11 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
                   ? en.checkout.retry
                   : en.checkout.completePayment}
               </Button>
+            </div>
+          ) : null}
+          {bookingCanCancel(booking) ? (
+            <div className="border-t border-charcoal/20 p-4">
+              <CancelBookingButton bookingId={booking.id} />
             </div>
           ) : null}
           <div className="border-t border-charcoal/20 p-4">
