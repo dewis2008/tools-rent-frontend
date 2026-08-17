@@ -1,4 +1,4 @@
-import { CalendarRange, CircleGauge, LogOut, Search } from "lucide-react";
+import { CalendarRange, CircleGauge, LogOut, Search, Settings } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -10,6 +10,7 @@ import { en } from "@/i18n/messages/en";
 const navigation = [
   { href: "/account", icon: CircleGauge, label: en.account.dashboard },
   { href: "/account/bookings", icon: CalendarRange, label: en.account.bookings },
+  { href: "/account/profile", icon: Settings, label: en.account.profile.title },
   { href: "/tools", icon: Search, label: en.common.browseTools },
 ];
 
@@ -71,6 +72,9 @@ export function AccountShell({
             </Button>
             <Button aria-label={en.account.bookings} render={<Link href="/account/bookings" />} size="icon" variant="ghost">
               <CalendarRange />
+            </Button>
+            <Button aria-label={en.account.profile.title} render={<Link href="/account/profile" />} size="icon" variant="ghost">
+              <Settings />
             </Button>
           </nav>
         </header>
