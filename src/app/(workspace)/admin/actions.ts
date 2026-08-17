@@ -20,7 +20,7 @@ import {
 import { updateTool } from "@/features/tools/api";
 import { deleteUser, updateUser } from "@/features/users/api";
 import { updateVendor } from "@/features/vendors/api";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type AdminActionResult = {
   fieldErrors?: Record<string, string>;
@@ -46,7 +46,7 @@ function apiFailure(error: unknown): AdminActionResult {
       ),
     );
 
-    return { fieldErrors, message: error.message, ok: false };
+    return { fieldErrors, message: getLaravelErrorMessage(error), ok: false };
   }
 
   return { message: "The action could not be completed. Please try again.", ok: false };

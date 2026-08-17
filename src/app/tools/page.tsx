@@ -6,6 +6,8 @@ import { CatalogPagination } from "@/components/catalog/catalog-pagination";
 import { PublicHeader } from "@/components/layout/public-header";
 import { ToolImage } from "@/components/tools/tool-image";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { listCategories } from "@/features/categories/api";
 import { getPublicTools } from "@/features/tools/queries";
 import { en } from "@/i18n/messages/en";
@@ -29,6 +31,10 @@ type CatalogSearchParams = {
 };
 
 function positiveNumber(value: string | undefined): number | undefined {
+  if (!value?.trim()) {
+    return undefined;
+  }
+
   const parsed = Number(value);
 
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
@@ -80,10 +86,10 @@ export default async function CatalogPage({
   };
 
   return (
-    <main className="min-h-screen bg-bone">
+    <>
       <PublicHeader />
-
-      <section className="workshop-grid border-b border-charcoal/25">
+      <main className="min-h-screen bg-bone">
+      <section className="workshop-grid border-b border-charcoal/25" id="main-content">
         <div className="mx-auto max-w-[90rem] px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
           <p className="eyebrow text-forest">{en.catalog.eyebrow}</p>
           <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_32rem] lg:items-end">
@@ -105,8 +111,8 @@ export default async function CatalogPage({
           <label className="relative md:col-span-2 lg:col-span-1 xl:col-span-2">
             <span className="sr-only">{en.catalog.query}</span>
             <Search className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
-            <input
-              className="h-9 w-full border border-charcoal/25 bg-bone pr-3 pl-8 text-sm outline-none placeholder:text-muted-foreground focus:border-charcoal focus:ring-2 focus:ring-amber/35"
+            <Input
+              className="h-9 rounded-none border-charcoal/25 bg-bone pr-3 pl-8"
               defaultValue={filters.query}
               name="query"
               placeholder={en.catalog.queryPlaceholder}
@@ -115,8 +121,8 @@ export default async function CatalogPage({
           </label>
           <label>
             <span className="sr-only">{en.catalog.category}</span>
-            <select
-              className="h-9 w-full border border-charcoal/25 bg-bone px-2 text-sm outline-none focus:border-charcoal focus:ring-2 focus:ring-amber/35"
+            <Select
+              className="h-9 rounded-none border-charcoal/25 bg-bone px-2"
               defaultValue={filters.category ?? ""}
               name="category"
             >
@@ -126,12 +132,12 @@ export default async function CatalogPage({
                   {category.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             <span className="sr-only">{en.catalog.city}</span>
-            <input
-              className="h-9 w-full border border-charcoal/25 bg-bone px-2 text-sm outline-none placeholder:text-muted-foreground focus:border-charcoal focus:ring-2 focus:ring-amber/35"
+            <Input
+              className="h-9 rounded-none border-charcoal/25 bg-bone px-2"
               defaultValue={filters.city}
               name="city"
               placeholder={en.catalog.allCities}
@@ -139,8 +145,8 @@ export default async function CatalogPage({
           </label>
           <label>
             <span className="sr-only">{en.catalog.minPrice}</span>
-            <input
-              className="h-9 w-full border border-charcoal/25 bg-bone px-2 text-sm outline-none placeholder:text-muted-foreground focus:border-charcoal focus:ring-2 focus:ring-amber/35"
+            <Input
+              className="h-9 rounded-none border-charcoal/25 bg-bone px-2"
               defaultValue={filters.min_price}
               min="0"
               name="min_price"
@@ -151,8 +157,8 @@ export default async function CatalogPage({
           </label>
           <label>
             <span className="sr-only">{en.catalog.maxPrice}</span>
-            <input
-              className="h-9 w-full border border-charcoal/25 bg-bone px-2 text-sm outline-none placeholder:text-muted-foreground focus:border-charcoal focus:ring-2 focus:ring-amber/35"
+            <Input
+              className="h-9 rounded-none border-charcoal/25 bg-bone px-2"
               defaultValue={filters.max_price}
               min="0"
               name="max_price"
@@ -164,15 +170,15 @@ export default async function CatalogPage({
           <label className="relative">
             <span className="sr-only">{en.catalog.sort}</span>
             <SlidersHorizontal className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
-            <select
-              className="h-9 w-full border border-charcoal/25 bg-bone pr-2 pl-8 text-sm outline-none focus:border-charcoal focus:ring-2 focus:ring-amber/35"
+            <Select
+              className="h-9 rounded-none border-charcoal/25 bg-bone pr-2 pl-8"
               defaultValue={sort}
               name="sort"
             >
               <option value="newest">{en.catalog.sortNewest}</option>
               <option value="price-asc">{en.catalog.sortPriceAsc}</option>
               <option value="price-desc">{en.catalog.sortPriceDesc}</option>
-            </select>
+            </Select>
           </label>
           <Button className="h-9" type="submit">
             {en.catalog.filter}
@@ -258,6 +264,7 @@ export default async function CatalogPage({
           pagination={result.pagination}
         />
       </div>
-    </main>
+      </main>
+    </>
   );
 }

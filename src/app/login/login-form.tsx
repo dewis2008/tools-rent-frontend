@@ -53,7 +53,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   });
 
   return (
-    <form className="mt-7 space-y-4" noValidate onSubmit={onSubmit}>
+    <form aria-busy={isPending} className="mt-7 space-y-4" noValidate onSubmit={onSubmit}>
       <div>
         <label className="text-xs font-semibold text-charcoal" htmlFor="email">
           {en.login.email}
@@ -110,6 +110,9 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       <Button className="h-10 w-full" disabled={isPending} type="submit">
         {isPending ? en.login.pending : en.common.signIn}
       </Button>
+      <span aria-live="polite" className="sr-only">
+        {isPending ? en.login.pending : ""}
+      </span>
     </form>
   );
 }

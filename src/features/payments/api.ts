@@ -4,8 +4,6 @@ import { z } from "zod";
 
 import { getServerEnv } from "@/config/env";
 import { userSchema } from "@/features/auth/api";
-import { toolSchema } from "@/features/tools/api";
-import { vendorSchema } from "@/features/vendors/api";
 import { parseApiPayload } from "@/lib/server/api-contract";
 import { withQuery } from "@/lib/server/api-query";
 import { laravelRequest } from "@/lib/server/laravel";
@@ -51,8 +49,6 @@ export const paymentSchema = z.object({
   updated_at: z.string().nullish(),
   booking: paymentBookingSchema.nullish(),
   customer: userSchema.nullish(),
-  tool: toolSchema.nullish(),
-  vendor: vendorSchema.nullish(),
 });
 
 const stripeIntentResponseSchema = z.object({

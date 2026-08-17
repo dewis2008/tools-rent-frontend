@@ -1,7 +1,7 @@
 "use client";
 
 import { KeyRound, ShieldOff } from "lucide-react";
-import { useTransition, useState } from "react";
+import { useState } from "react";
 
 import {
   activateLockCodeAction,
@@ -59,44 +59,56 @@ export function LockCodeManager({
   lockCode: EmbeddedLockCode;
   startAt: string;
 }) {
-  const [activatePending, startActivate] = useTransition();
-  const [revealPending, startReveal] = useTransition();
+  const [activatePending, setActivatePending] = useState(false);
+  const [revealPending, setRevealPending] = useState(false);
   const [revealedCode, setRevealedCode] = useState<string | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
+  const [now] = useState(() => Date.now());
 
   const isBookingClosed =
     bookingStatus === "completed" || bookingStatus === "cancelled";
   const canCreate = bookingStatus === "paid" || bookingStatus === "active";
+  const validFrom = lockCode ? Date.parse(lockCode.valid_from) : Number.NaN;
+  const validUntil = lockCode ? Date.parse(lockCode.valid_until) : Number.NaN;
+  const canActivate =
+    bookingStatus === "active" &&
+    ["generated", "sent"].includes(lockCode?.status ?? "") &&
+    Number.isFinite(validFrom) &&
+    Number.isFinite(validUntil) &&
+    validFrom <= now &&
+    now < validUntil;
 
   const handleActivate = () => {
-    if (!lockCode) return;
+    if (!lockCode || !canActivate) return;
     setMessage(null);
-    startActivate(async () => {
-      const result = await activateLockCodeAction(bookingId, lockCode.id);
-      setMessage({ tone: result.ok ? "ok" : "error", text: result.message });
-    });
+    setActivatePending(true);
+    void activateLockCodeAction(bookingId, lockCode.id)
+      .then((result) => {
+        setMessage({ tone: result.ok ? "ok" : "error", text: result.message });
+      })
+      .finally(() => setActivatePending(false));
   };
 
   const handleReveal = () => {
     if (!lockCode) return;
     setMessage(null);
-    startReveal(async () => {
-      const result = await revealLockCodeAction(bookingId, lockCode.id);
+    setRevealPending(true);
+    void revealLockCodeAction(bookingId, lockCode.id)
+      .then((result) => {
       if (result.ok) {
         setRevealedCode(result.code);
       } else {
         setRevealedCode(null);
         setMessage({ tone: "error", text: result.message });
       }
-    });
+      })
+      .finally(() => setRevealPending(false));
   };
 
   const handleRevoke = () => async () => {
     if (!lockCode) return;
     const result = await revokeLockCodeAction(bookingId, lockCode.id);
-    if (!result.ok) {
-      setMessage({ tone: "error", text: result.message });
-    }
+    setMessage({ tone: result.ok ? "ok" : "error", text: result.message });
   };
 
   return (
@@ -177,11 +189,11 @@ export function LockCodeManager({
             ) : lockCode.status === "generated" || lockCode.status === "sent" ? (
               <div className="space-y-3">
                 <p className="text-xs leading-5 text-muted-foreground">
-                  {en.lockCode.activateHelp}
+                  {canActivate ? en.lockCode.activateHelp : en.lockCode.activateDisabled}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    disabled={activatePending}
+                    disabled={activatePending || !canActivate}
                     onClick={handleActivate}
                     size="sm"
                   >
@@ -213,6 +225,13 @@ export function LockCodeManager({
                 {message.text}
               </p>
             ) : null}
+            <span aria-live="polite" className="sr-only">
+              {activatePending
+                ? "Activating lock code…"
+                : revealPending
+                  ? en.lockCode.revealing
+                  : ""}
+            </span>
           </div>
         )}
       </div>

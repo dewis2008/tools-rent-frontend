@@ -5,6 +5,8 @@ import Link from "next/link";
 import { PublicHeader } from "@/components/layout/public-header";
 import { ToolImage } from "@/components/tools/tool-image";
 import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import {
   checkPublicToolAvailability,
   getPublicTool,
@@ -41,7 +43,8 @@ export default async function ToolDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<ToolDetailSearchParams>;
 }) {
-  const [{ id }, filters] = await Promise.all([params, searchParams]);
+  const { id } = await params;
+  const filters = await searchParams;
   const tool = await getPublicTool(id);
   let availability: boolean | null = null;
   let availabilityError: string | null = null;
@@ -73,10 +76,10 @@ export default async function ToolDetailPage({
     : null;
 
   return (
-    <main className="min-h-screen bg-bone">
+    <>
       <PublicHeader />
-
-      <div className="mx-auto max-w-[90rem] px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
+      <main className="min-h-screen bg-bone">
+      <div className="mx-auto max-w-[90rem] px-4 py-5 sm:px-6 lg:px-10 lg:py-8" id="main-content">
         <Link
           className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground hover:text-charcoal"
           href="/tools"
@@ -153,26 +156,24 @@ export default async function ToolDetailPage({
                 <h2 className="text-sm font-semibold">{en.tool.availability}</h2>
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <label className="text-xs font-semibold">
-                  {en.tool.start}
-                  <input
-                    className="mt-1.5 h-10 w-full border border-charcoal/25 bg-bone px-3 text-sm outline-none focus:border-charcoal focus:ring-2 focus:ring-amber/35"
+                <Field id="start_at" label={en.tool.start}>
+                  <Input
+                    className="bg-bone"
                     defaultValue={filters.start_at}
                     name="start_at"
                     required
                     type="datetime-local"
                   />
-                </label>
-                <label className="text-xs font-semibold">
-                  {en.tool.end}
-                  <input
-                    className="mt-1.5 h-10 w-full border border-charcoal/25 bg-bone px-3 text-sm outline-none focus:border-charcoal focus:ring-2 focus:ring-amber/35"
+                </Field>
+                <Field id="end_at" label={en.tool.end}>
+                  <Input
+                    className="bg-bone"
                     defaultValue={filters.end_at}
                     name="end_at"
                     required
                     type="datetime-local"
                   />
-                </label>
+                </Field>
               </div>
               <Button className="mt-3 w-full" type="submit">
                 {en.tool.availability}
@@ -213,6 +214,7 @@ export default async function ToolDetailPage({
           </section>
         </div>
       </div>
-    </main>
+      </main>
+    </>
   );
 }

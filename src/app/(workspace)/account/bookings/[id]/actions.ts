@@ -6,7 +6,7 @@ import { requireCustomer } from "@/features/auth/queries";
 import { getBooking, updateBookingStatus } from "@/features/bookings/api";
 import { bookingCanCancel } from "@/features/bookings/customer-state";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type CancelBookingActionState = { message: string; ok: boolean };
 
@@ -79,7 +79,7 @@ export async function cancelBookingAction(
       }
     }
 
-    return { message: error.message, ok: false };
+    return { message: getLaravelErrorMessage(error), ok: false };
   }
 
   revalidateBooking(bookingId);

@@ -1,22 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
-
-const API_BASE = "http://127.0.0.1:8000";
-
-function mockLaravelApi(page: Page): void {
-  page.route(`${API_BASE}/api/v1/**`, (route) => {
-    route.fulfill({
-      status: 503,
-      contentType: "application/json",
-      body: JSON.stringify({ message: "Backend not available in E2E." }),
-    });
-  });
-}
+import { expect, test } from "@playwright/test";
 
 test.describe("Authentication and onboarding flows", () => {
-  test.beforeEach(async ({ page }) => {
-    mockLaravelApi(page);
-  });
-
   test("customer can navigate to registration and select customer role", async ({
     page,
   }) => {

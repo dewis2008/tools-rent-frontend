@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { requireVendor } from "@/features/auth/queries";
 import { createTool } from "@/features/tools/api";
@@ -14,7 +13,7 @@ import {
 } from "@/features/tools/schema";
 import { getMyVendorProfile } from "@/features/vendors/api";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type ToolCreateActionResult =
   | { ok: true; toolId: string }
@@ -43,7 +42,7 @@ export async function createToolAction(
     return { ok: false, message: en.form.unknownError };
   }
 
-  let toolId: string | undefined;
+  let toolId = "";
 
   try {
     const tool = await createTool(toToolCreatePayload(parsed.data, vendor.id));
@@ -52,7 +51,7 @@ export async function createToolAction(
     if (error instanceof LaravelApiError) {
       return {
         ok: false,
-        message: error.message,
+        message: getLaravelErrorMessage(error),
         fieldErrors: mapToolValidationErrors(error.validationErrors),
       };
     }
@@ -62,5 +61,5 @@ export async function createToolAction(
 
   revalidatePath("/vendor");
   revalidatePath("/vendor/tools");
-  redirect(`/vendor/tools/${toolId}`);
+  return { ok: true, toolId };
 }

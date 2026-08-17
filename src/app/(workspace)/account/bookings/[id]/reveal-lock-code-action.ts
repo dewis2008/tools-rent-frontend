@@ -4,6 +4,7 @@ import { requireCustomer } from "@/features/auth/queries";
 import { getBooking, type Booking } from "@/features/bookings/api";
 import { revealLockCode } from "@/features/lock-codes/api";
 import { en } from "@/i18n/messages/en";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type CustomerLockCodeRevealResult =
   | { ok: true; code: string }
@@ -69,7 +70,11 @@ export async function revealCustomerLockCodeAction(
     const result = await revealLockCode(booking.lock_code.id);
 
     return { code: result.code, ok: true };
-  } catch {
+  } catch (error) {
+    if (error instanceof LaravelApiError && error.kind === "rate_limited") {
+      return { message: getLaravelErrorMessage(error), ok: false };
+    }
+
     return unavailableResult;
   }
 }

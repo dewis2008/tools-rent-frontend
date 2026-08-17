@@ -5,6 +5,8 @@ import { useActionState, useMemo, useState } from "react";
 
 import { createBookingAction, type CreateBookingState } from "@/app/(workspace)/account/bookings/new/actions";
 import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import type { Tool } from "@/features/tools/api";
 import { en } from "@/i18n/messages/en";
 import { formatCurrency } from "@/lib/format";
@@ -48,16 +50,26 @@ export function ReservationForm({
       </div>
 
       <div className="grid gap-4 p-5 sm:grid-cols-2">
-        <label className="text-xs font-semibold">
-          {en.booking.start}
-          <input aria-describedby={state.fieldErrors?.start_at ? "start-error" : undefined} aria-invalid={Boolean(state.fieldErrors?.start_at)} className="mt-1.5 h-10 w-full border border-charcoal/25 bg-bone px-3 text-sm outline-none focus:border-charcoal focus:ring-2 focus:ring-amber/35 aria-invalid:border-destructive" name="start_at" onChange={(event) => setStartAt(event.target.value)} required type="datetime-local" value={startAt} />
-          {state.fieldErrors?.start_at ? <span className="mt-1.5 block text-xs text-destructive" id="start-error">{state.fieldErrors.start_at}</span> : null}
-        </label>
-        <label className="text-xs font-semibold">
-          {en.booking.end}
-          <input aria-describedby={state.fieldErrors?.end_at ? "end-error" : undefined} aria-invalid={Boolean(state.fieldErrors?.end_at)} className="mt-1.5 h-10 w-full border border-charcoal/25 bg-bone px-3 text-sm outline-none focus:border-charcoal focus:ring-2 focus:ring-amber/35 aria-invalid:border-destructive" name="end_at" onChange={(event) => setEndAt(event.target.value)} required type="datetime-local" value={endAt} />
-          {state.fieldErrors?.end_at ? <span className="mt-1.5 block text-xs text-destructive" id="end-error">{state.fieldErrors.end_at}</span> : null}
-        </label>
+        <Field error={state.fieldErrors?.start_at} id="start_at" label={en.booking.start}>
+          <Input
+            className="bg-bone"
+            name="start_at"
+            onChange={(event) => setStartAt(event.target.value)}
+            required
+            type="datetime-local"
+            value={startAt}
+          />
+        </Field>
+        <Field error={state.fieldErrors?.end_at} id="end_at" label={en.booking.end}>
+          <Input
+            className="bg-bone"
+            name="end_at"
+            onChange={(event) => setEndAt(event.target.value)}
+            required
+            type="datetime-local"
+            value={endAt}
+          />
+        </Field>
       </div>
 
       <div className="border-t border-charcoal/20 bg-charcoal/[0.035] p-5">
@@ -73,6 +85,9 @@ export function ReservationForm({
       </div>
 
       {state.message ? <p className="mx-5 mt-4 border border-destructive/35 bg-destructive/8 p-3 text-sm text-destructive" role="alert">{state.message}</p> : null}
+      <p aria-live="polite" className="sr-only">
+        {isPending ? "Creating reservation…" : ""}
+      </p>
 
       <div className="p-5">
         <Button className="h-10 w-full" disabled={isPending || !estimate} type="submit">

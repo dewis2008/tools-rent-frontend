@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -29,19 +29,35 @@ export function ConfirmButton({
   variant = "destructive",
 }: ConfirmButtonProps) {
   const [armed, setArmed] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
+  const triggerId = useId();
+  const wasArmed = useRef(false);
+
+  useEffect(() => {
+    if (!armed && wasArmed.current) {
+      document.getElementById(triggerId)?.focus();
+    }
+
+    wasArmed.current = armed;
+  }, [armed, triggerId]);
 
   if (armed) {
     return (
       <div className={cn("inline-flex items-center gap-1.5", className)}>
         <Button
           aria-label={ariaLabel}
+          autoFocus
           disabled={isPending}
           onClick={() => {
-            startTransition(async () => {
-              await onConfirm();
-              setArmed(false);
-            });
+            setIsPending(true);
+            void (async () => {
+              try {
+                await onConfirm();
+                setArmed(false);
+              } finally {
+                setIsPending(false);
+              }
+            })();
           }}
           size="sm"
           type="button"
@@ -58,6 +74,9 @@ export function ConfirmButton({
         >
           {cancelLabel}
         </Button>
+        <span aria-live="polite" className="sr-only">
+          {isPending ? confirmPendingLabel ?? "Working…" : ""}
+        </span>
       </div>
     );
   }
@@ -67,6 +86,7 @@ export function ConfirmButton({
       aria-label={ariaLabel}
       className={className}
       disabled={disabled}
+      id={triggerId}
       onClick={() => setArmed(true)}
       size="sm"
       type="button"

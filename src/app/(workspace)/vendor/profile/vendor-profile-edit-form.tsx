@@ -69,7 +69,7 @@ export function VendorProfileEditForm({ vendor }: { vendor: Vendor }) {
   ];
 
   return (
-    <form className="space-y-4" noValidate onSubmit={onSubmit}>
+    <form aria-busy={isPending} className="space-y-4" noValidate onSubmit={onSubmit}>
       {fields.map((field) => (
         <Field
           error={errors[field.id]?.message}
@@ -102,6 +102,9 @@ export function VendorProfileEditForm({ vendor }: { vendor: Vendor }) {
       <Button className="h-10 w-full" disabled={isPending} type="submit">
         {isPending ? en.vendor.profile.saving : en.vendor.profile.save}
       </Button>
+      <span aria-live="polite" className="sr-only">
+        {isPending ? en.vendor.profile.saving : ""}
+      </span>
     </form>
   );
 }

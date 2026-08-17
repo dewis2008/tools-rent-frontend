@@ -19,6 +19,10 @@ type PaymentFilters = { currency?: string; max_amount?: string; min_amount?: str
 const statuses: Payment["status"][] = ["pending", "paid", "failed", "refund_pending", "refund_failed", "refunded"];
 
 function positiveAmount(value: string | undefined) {
+  if (!value?.trim()) {
+    return undefined;
+  }
+
   const number = Number(value);
   return Number.isFinite(number) && number >= 0 ? number : undefined;
 }
@@ -47,8 +51,8 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
         <table className="w-full border-collapse text-left"><thead><tr className="border-b border-charcoal/25 bg-charcoal/[0.045]"><th className={adminTableHeadClass}>Payment / provider</th><th className={adminTableHeadClass}>Booking / equipment</th><th className={adminTableHeadClass}>Customer / vendor</th><th className={adminTableHeadClass}>Status</th><th className={`${adminTableHeadClass} text-right`}>Amount</th><th aria-label="Actions" /></tr></thead>
           <tbody>{result.items.map((payment) => <tr className="border-b border-charcoal/15 last:border-b-0 hover:bg-amber/[0.055]" key={payment.id}>
             <td className={adminTableCellClass}><p className="text-sm font-semibold">#{payment.id} · {payment.provider}</p><p className="mt-1 max-w-48 truncate font-mono text-[10px] text-muted-foreground">{payment.provider_payment_id ?? "No provider reference"}</p><p className="mt-1 text-xs text-muted-foreground">{formatDateTime(payment.created_at) ?? "—"}</p></td>
-            <td className={adminTableCellClass}><p className="text-sm">Booking #{payment.booking_id}</p><p className="mt-1 text-xs text-muted-foreground">{payment.tool?.title ?? (payment.booking ? `Tool #${payment.booking.tool_id}` : "Equipment unavailable")}</p></td>
-            <td className={adminTableCellClass}><p className="text-sm">{payment.customer?.name ?? `Customer #${payment.customer_id}`}</p><p className="mt-1 text-xs text-muted-foreground">{payment.vendor?.business_name ?? (payment.booking ? `Vendor #${payment.booking.vendor_id}` : "Vendor unavailable")}</p></td>
+            <td className={adminTableCellClass}><p className="text-sm">Booking #{payment.booking_id}</p><p className="mt-1 text-xs text-muted-foreground">{payment.booking ? `Tool #${payment.booking.tool_id}` : "Equipment unavailable"}</p></td>
+            <td className={adminTableCellClass}><p className="text-sm">{payment.customer?.name ?? `Customer #${payment.customer_id}`}</p><p className="mt-1 text-xs text-muted-foreground">{payment.booking ? `Vendor #${payment.booking.vendor_id}` : "Vendor unavailable"}</p></td>
             <td className={adminTableCellClass}><PaymentStatusBadge status={payment.status} /></td>
             <td className={`${adminTableCellClass} text-right font-mono text-sm font-semibold`}>{formatCurrency(payment.amount)}<p className="mt-1 text-[10px] text-muted-foreground">{payment.currency}</p></td>
             <td className={`${adminTableCellClass} text-right`}><Button render={<Link href={`/admin/payments/${payment.id}`} />} variant="outline">View</Button></td>

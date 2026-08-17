@@ -57,7 +57,7 @@ export function ResendVerificationForm() {
   }
 
   return (
-    <form className="space-y-3" noValidate onSubmit={onSubmit}>
+    <form aria-busy={isPending} className="space-y-3" noValidate onSubmit={onSubmit}>
       <p className="text-xs font-semibold text-muted-foreground">
         {en.emailVerification.resendPrompt}
       </p>
@@ -93,6 +93,9 @@ export function ResendVerificationForm() {
           ? en.emailVerification.resendPending
           : en.emailVerification.resendButton}
       </Button>
+      <span aria-live="polite" className="sr-only">
+        {isPending ? en.emailVerification.resendPending : ""}
+      </span>
     </form>
   );
 }

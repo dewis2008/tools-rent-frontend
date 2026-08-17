@@ -6,7 +6,11 @@ import { getServerEnv } from "@/config/env";
 import { userSchema } from "@/features/auth/api";
 import { loginSchema, type LoginInput } from "@/features/auth/schema";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError, laravelRequest } from "@/lib/server/laravel";
+import {
+  getLaravelErrorMessage,
+  LaravelApiError,
+  laravelRequest,
+} from "@/lib/server/laravel";
 import { clearSession, setSessionToken } from "@/lib/server/session";
 
 export type LoginActionResult =
@@ -153,7 +157,7 @@ export async function loginAction(
     if (error instanceof LaravelApiError) {
       return {
         ok: false,
-        message: error.message,
+        message: getLaravelErrorMessage(error),
         fieldErrors: {
           email: error.validationErrors?.email?.[0],
           password: error.validationErrors?.password?.[0],

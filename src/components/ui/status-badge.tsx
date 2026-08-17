@@ -30,7 +30,7 @@ export function StatusBadge({
         toneClasses[resolvedTone],
       )}
     >
-      <span className={cn("size-1.5", dotClasses[resolvedTone])} />
+      <span aria-hidden="true" className={cn("size-1.5", dotClasses[resolvedTone])} />
       {children}
     </span>
   );

@@ -6,7 +6,7 @@ import { requireCustomer } from "@/features/auth/queries";
 import { createBooking } from "@/features/bookings/api";
 import { bookingRequestSchema, type BookingRequestInput } from "@/features/bookings/schema";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type CreateBookingState = {
   fieldErrors?: Partial<Record<keyof BookingRequestInput, string>>;
@@ -50,7 +50,7 @@ export async function createBookingAction(
           start_at: error.validationErrors?.start_at?.[0],
           tool_id: error.validationErrors?.tool_id?.[0],
         },
-        message: error.message,
+        message: getLaravelErrorMessage(error),
       };
     }
 

@@ -117,6 +117,9 @@ export function AccountProfileForm({ user }: { user: User }) {
       <Button className="h-10 w-full" disabled={isPending} type="submit">
         {isPending ? en.account.profile.saving : en.account.profile.save}
       </Button>
+      <span aria-live="polite" className="sr-only">
+        {isPending ? en.account.profile.saving : ""}
+      </span>
     </form>
   );
 }

@@ -51,7 +51,7 @@ export function StripePaymentForm({ bookingId }: { bookingId: string }) {
   }
 
   return (
-    <form className="mt-5" onSubmit={handleSubmit}>
+    <form aria-busy={isSubmitting} className="mt-5" onSubmit={handleSubmit}>
       <div className="border border-charcoal/25 bg-bone p-4">
         <PaymentElement
           onReady={() => setIsReady(true)}
@@ -67,6 +67,10 @@ export function StripePaymentForm({ bookingId }: { bookingId: string }) {
           {errorMessage}
         </p>
       ) : null}
+
+      <span aria-live="polite" className="sr-only">
+        {isSubmitting ? en.checkout.processing : ""}
+      </span>
 
       <Button
         className="mt-4 h-11 w-full"

@@ -122,6 +122,22 @@ export class LaravelApiError extends Error {
   }
 }
 
+export function getLaravelErrorMessage(error: LaravelApiError): string {
+  if (error.kind !== "rate_limited" || !error.retryAfter) {
+    return error.message;
+  }
+
+  const seconds = Number(error.retryAfter);
+
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    const unit = seconds === 1 ? "second" : "seconds";
+
+    return `${error.message} Try again in ${seconds} ${unit}.`;
+  }
+
+  return `${error.message} Try again after ${error.retryAfter}.`;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

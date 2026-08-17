@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { getVendorBooking } from "@/features/bookings/queries";
 import { requireVendor } from "@/features/auth/queries";
 import {
   createLockCode,
@@ -12,28 +13,14 @@ import {
 import {
   lockCodeFormSchema,
   mapLockCodeValidationErrors,
-  type LockCodeFormErrors,
 } from "@/features/lock-codes/schema";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError } from "@/lib/server/laravel";
-
-export type LockCodeActionState = {
-  fieldErrors?: LockCodeFormErrors;
-  message?: string;
-  ok?: boolean;
-};
-
-export type LockCodeRevealResult =
-  | { ok: true; code: string }
-  | { ok: false; message: string };
-
-export type LockCodeSimpleResult =
-  | { ok: true; message: string }
-  | { ok: false; message: string };
-
-const initialState: LockCodeActionState = {};
-
-export { initialState as initialLockCodeActionState };
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
+import type {
+  LockCodeActionState,
+  LockCodeRevealResult,
+  LockCodeSimpleResult,
+} from "@/app/(workspace)/vendor/bookings/[id]/lock-code/state";
 
 export async function createLockCodeAction(
   bookingId: string,
@@ -70,7 +57,7 @@ export async function createLockCodeAction(
 
       return {
         ok: false,
-        message: error.message,
+        message: getLaravelErrorMessage(error),
         fieldErrors: mapLockCodeValidationErrors(error.validationErrors),
       };
     }
@@ -90,6 +77,24 @@ export async function activateLockCodeAction(
 ): Promise<LockCodeSimpleResult> {
   await requireVendor();
 
+  const booking = await getVendorBooking(bookingId);
+  const lockCode = booking.lock_code;
+  const validFrom = lockCode ? Date.parse(lockCode.valid_from) : Number.NaN;
+  const validUntil = lockCode ? Date.parse(lockCode.valid_until) : Number.NaN;
+  const now = Date.now();
+
+  if (
+    String(lockCode?.id) !== String(lockCodeId) ||
+    booking.status !== "active" ||
+    !["generated", "sent"].includes(lockCode?.status ?? "") ||
+    !Number.isFinite(validFrom) ||
+    !Number.isFinite(validUntil) ||
+    now < validFrom ||
+    now >= validUntil
+  ) {
+    return { ok: false, message: en.lockCode.activateDisabled };
+  }
+
   try {
     await updateLockCode(lockCodeId, { status: "active" });
   } catch (error) {
@@ -100,7 +105,7 @@ export async function activateLockCodeAction(
 
       return {
         ok: false,
-        message: error.validationErrors?.status?.[0] ?? error.message,
+        message: error.validationErrors?.status?.[0] ?? getLaravelErrorMessage(error),
       };
     }
 
@@ -127,7 +132,7 @@ export async function revokeLockCodeAction(
         return { ok: false, message: en.form.unknownError };
       }
 
-      return { ok: false, message: error.message };
+      return { ok: false, message: getLaravelErrorMessage(error) };
     }
 
     return { ok: false, message: en.form.unknownError };
@@ -151,7 +156,13 @@ export async function revealLockCodeAction(
     return { ok: true, code: result.code };
   } catch (error) {
     if (error instanceof LaravelApiError) {
-      return { ok: false, message: en.lockCode.revealUnavailable };
+      return {
+        ok: false,
+        message:
+          error.kind === "rate_limited"
+            ? getLaravelErrorMessage(error)
+            : en.lockCode.revealUnavailable,
+      };
     }
 
     return { ok: false, message: en.form.unknownError };

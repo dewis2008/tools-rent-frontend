@@ -1,12 +1,13 @@
 "use client";
 
 import { Dice5 } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useState, type FormEvent } from "react";
 
+import { createLockCodeAction } from "@/app/(workspace)/vendor/bookings/[id]/lock-code/actions";
 import {
-  createLockCodeAction,
   initialLockCodeActionState,
-} from "@/app/(workspace)/vendor/bookings/[id]/lock-code/actions";
+  type LockCodeActionState,
+} from "@/app/(workspace)/vendor/bookings/[id]/lock-code/state";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -29,15 +30,21 @@ export function CreateLockCodeForm({
   endAt: string;
   startAt: string;
 }) {
-  const action = createLockCodeAction.bind(null, bookingId);
-  const [state, formAction, isPending] = useActionState(
-    action,
-    initialLockCodeActionState,
-  );
+  const [state, setState] = useState<LockCodeActionState>(initialLockCodeActionState);
+  const [isPending, setIsPending] = useState(false);
   const [code, setCode] = useState("");
 
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsPending(true);
+
+    void createLockCodeAction(bookingId, state, new FormData(event.currentTarget))
+      .then(setState)
+      .finally(() => setIsPending(false));
+  };
+
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form aria-busy={isPending} className="space-y-4" noValidate onSubmit={handleSubmit}>
       <div>
         <label className="text-xs font-semibold" htmlFor="code">
           {en.lockCode.code}
@@ -115,6 +122,10 @@ export function CreateLockCodeForm({
           {state.message}
         </p>
       ) : null}
+
+      <span aria-live="polite" className="sr-only">
+        {isPending ? en.lockCode.creating : ""}
+      </span>
 
       <Button className="h-10 w-full" disabled={isPending} type="submit">
         {isPending ? en.lockCode.creating : en.lockCode.create}

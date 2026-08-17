@@ -3,7 +3,7 @@
 import { resetPasswordSchema, type ResetPasswordInput } from "@/features/auth/schema";
 import { resetPassword } from "@/features/auth/api";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type ResetPasswordActionResult =
   | { ok: true; message: string }
@@ -40,7 +40,7 @@ export async function resetPasswordAction(
     if (error instanceof LaravelApiError) {
       return {
         ok: false,
-        message: error.message,
+        message: getLaravelErrorMessage(error),
         fieldErrors: {
           email: error.validationErrors?.email?.[0],
           password: error.validationErrors?.password?.[0],

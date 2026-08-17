@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { requireVendor } from "@/features/auth/queries";
 import { deleteTool, getTool, updateTool } from "@/features/tools/api";
@@ -14,7 +13,7 @@ import {
 } from "@/features/tools/schema";
 import { getMyVendorProfile } from "@/features/vendors/api";
 import { en } from "@/i18n/messages/en";
-import { LaravelApiError } from "@/lib/server/laravel";
+import { getLaravelErrorMessage, LaravelApiError } from "@/lib/server/laravel";
 
 export type ToolEditActionResult =
   | { ok: true; message: string }
@@ -64,7 +63,7 @@ export async function updateToolAction(
 
       return {
         ok: false,
-        message: error.message,
+        message: getLaravelErrorMessage(error),
         fieldErrors: mapToolValidationErrors(error.validationErrors),
       };
     }
@@ -104,7 +103,7 @@ export async function deleteToolAction(
         return { ok: false, message: en.tool.form.deleteDisabled };
       }
 
-      return { ok: false, message: error.message };
+      return { ok: false, message: getLaravelErrorMessage(error) };
     }
 
     return { ok: false, message: en.form.unknownError };
@@ -112,5 +111,6 @@ export async function deleteToolAction(
 
   revalidatePath("/vendor");
   revalidatePath("/vendor/tools");
-  redirect("/vendor/tools");
+
+  return { ok: true };
 }
