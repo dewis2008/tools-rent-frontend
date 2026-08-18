@@ -82,7 +82,7 @@ export default async function ToolDetailPage({
       <div className="mx-auto max-w-[90rem] px-4 py-5 sm:px-6 lg:px-10 lg:py-8" id="main-content">
         <Link
           className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground hover:text-charcoal"
-          href="/tools"
+          href="/"
         >
           <ArrowLeft className="size-3.5" /> {en.tool.back}
         </Link>

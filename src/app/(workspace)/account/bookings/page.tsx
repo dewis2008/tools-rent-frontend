@@ -131,7 +131,7 @@ export default async function CustomerBookingsPage({
       ) : (
         <div className="mt-4 border border-dashed border-charcoal/30 bg-bone-light px-5 py-16 text-center">
           <p className="text-sm text-muted-foreground">{en.account.noBookings}</p>
-          <Button className="mt-4" render={<Link href="/tools" />}>{en.common.browseTools}</Button>
+          <Button className="mt-4" render={<Link href="/" />}>{en.common.browseTools}</Button>
         </div>
       )}
 

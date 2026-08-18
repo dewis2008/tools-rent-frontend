@@ -28,7 +28,7 @@ export default async function AccountPage() {
             {en.account.title}
           </h1>
         </div>
-        <Button render={<Link href="/tools" />}>{en.common.browseTools}</Button>
+        <Button render={<Link href="/" />}>{en.common.browseTools}</Button>
       </header>
 
       <section aria-label="Booking metrics" className="mt-5 grid border-t border-l border-charcoal/25 sm:grid-cols-2 xl:grid-cols-4">
@@ -77,7 +77,7 @@ export default async function AccountPage() {
         ) : (
           <div className="border border-dashed border-charcoal/30 bg-bone-light px-5 py-16 text-center">
             <p className="text-sm text-muted-foreground">{en.account.noBookings}</p>
-            <Button className="mt-4" render={<Link href="/tools" />}>{en.common.browseTools}</Button>
+            <Button className="mt-4" render={<Link href="/" />}>{en.common.browseTools}</Button>
           </div>
         )}
       </section>
