@@ -70,6 +70,7 @@ function revalidateVendorRoutes(id: string) {
 }
 
 function revalidateToolRoutes(id: string) {
+  revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/admin/tools");
   revalidatePath(`/admin/tools/${id}`);
@@ -80,6 +81,7 @@ function revalidateToolRoutes(id: string) {
 }
 
 function revalidateCategoryRoutes() {
+  revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/admin/categories");
   revalidatePath("/tools");

@@ -4,10 +4,10 @@ export const en = {
     name: "Tools Rent",
   },
   common: {
-    about: "About",
     backHome: "Back home",
     browseTools: "Browse tools",
     day: "/day",
+    help: "Help & Support",
     howItWorks: "How it works",
     retry: "Try again",
     createAccount: "Create account",
@@ -560,20 +560,25 @@ export const en = {
       viewInventory: "View inventory",
     },
   },
-  about: {
-    availabilityDetail:
-      "Availability is visible before a request becomes a wasted trip.",
-    availabilityTitle: "See what is ready",
-    eyebrow: "The operating principle",
-    handoverDetail:
-      "Clear rates and current inventory make pickup conversations shorter.",
-    handoverTitle: "Keep handovers crisp",
-    intro:
-      "Tools Rent connects real workshop inventory to a focused rental workflow: fewer calls, clearer availability, faster handovers.",
-    operationsDetail:
-      "The vendor view stays dense, practical, and focused on today’s work.",
-    operationsTitle: "Run the workshop",
-    title: "Built around the job, not the software.",
+  help: {
+    eyebrow: "Support & Knowledge Base",
+    title: "Help Center & FAQs",
+    subtitle:
+      "Find quick answers to common questions about rentals, lockbox codes, protection, payments, and listing your tools.",
+    searchPlaceholder: "Search help topics, FAQs, guides...",
+    categoriesTitle: "Browse by topic",
+    faqTitle: "Frequently Asked Questions",
+    faqSubtitle: "Quick solutions for common questions and rental workflows.",
+    supportTitle: "Need personalized help?",
+    supportSubtitle: "Our dedicated support team is available 24/7 to assist you.",
+    phoneLabel: "Toll-Free Priority Line",
+    phoneValue: "+1 (800) 555-8665",
+    emailLabel: "Email Support",
+    emailValue: "support@toolrent.com",
+    chatLabel: "Live Chat Support",
+    chatValue: "Average reply in 2 minutes",
+    emergencyLabel: "Emergency Breakdown Dispatch",
+    emergencyValue: "Immediate job-site assistance",
   },
   lockCode: {
     eyebrow: "Access control",

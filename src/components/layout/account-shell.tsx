@@ -11,7 +11,7 @@ const navigation = [
   { href: "/account", icon: CircleGauge, label: en.account.dashboard },
   { href: "/account/bookings", icon: CalendarRange, label: en.account.bookings },
   { href: "/account/profile", icon: Settings, label: en.account.profile.title },
-  { href: "/tools", icon: Search, label: en.common.browseTools },
+  { href: "/", icon: Search, label: en.common.browseTools },
 ];
 
 export function AccountShell({

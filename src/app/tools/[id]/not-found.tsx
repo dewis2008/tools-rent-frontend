@@ -16,7 +16,7 @@ export default function ToolNotFound() {
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
           The listing may have been removed or is not visible in the public catalog.
         </p>
-        <Button className="mt-6" render={<Link href="/tools" />}>
+        <Button className="mt-6" render={<Link href="/" />}>
           {en.tool.back}
         </Button>
       </section>

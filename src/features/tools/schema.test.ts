@@ -52,7 +52,9 @@ describe("toolFormSchema", () => {
   });
 
   it("allows optional description and address to be omitted", () => {
-    const { description: _d, address: _a, ...withoutOptional } = validInput;
+    const withoutOptional = { ...validInput };
+    delete (withoutOptional as Partial<typeof validInput>).description;
+    delete (withoutOptional as Partial<typeof validInput>).address;
     const result = toolFormSchema.safeParse(withoutOptional);
 
     expect(result.success).toBe(true);

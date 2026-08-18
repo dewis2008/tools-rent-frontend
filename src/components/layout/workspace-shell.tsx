@@ -19,7 +19,7 @@ const navigation = [
   { href: "/vendor/bookings", icon: CalendarRange, label: en.navigation.rentals },
   { href: "/vendor/tools", icon: PackageOpen, label: en.navigation.inventory },
   { href: "/vendor/profile", icon: Settings, label: en.navigation.settings },
-  { href: "/tools", icon: Search, label: en.common.browseTools },
+  { href: "/", icon: Search, label: en.common.browseTools },
 ];
 
 export function WorkspaceShell({
