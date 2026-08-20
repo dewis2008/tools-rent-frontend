@@ -80,5 +80,65 @@ describe("MarketplaceView", () => {
     expect(within(dialog2).getByText("Beta Supplies")).toBeInTheDocument();
     expect(within(dialog2).queryByText("Tool 1 Heavy Drill")).not.toBeInTheDocument();
   });
+
+  it("handles keyboard lifecycle: opens via keyboard, dismisses via Escape, restores focus to the exact trigger, and keeps next session fresh", async () => {
+    const user = userEvent.setup();
+    render(<MarketplaceView initialTools={mockTools} totalCount={2} />);
+
+    const rentButton1 = document.getElementById("rent-trigger-tool-1");
+    const rentButton2 = document.getElementById("rent-trigger-tool-2");
+    expect(rentButton1).toBeInTheDocument();
+    expect(rentButton2).toBeInTheDocument();
+
+    // 1. Keyboard focus and trigger Rent now on Tool 1
+    rentButton1?.focus();
+    expect(rentButton1).toHaveFocus();
+    await user.keyboard("{Enter}");
+
+    // Dialog opens for Tool 1
+    const dialog1 = screen.getByRole("dialog", { name: /your booking/i });
+    expect(dialog1).toBeInTheDocument();
+    expect(within(dialog1).getByText("Tool 1 Heavy Drill")).toBeInTheDocument();
+
+    // 2. Modify booking state on Tool 1 (apply promo code)
+    const promoInput = screen.getByPlaceholderText("Have a promo code?");
+    const applyButton = screen.getByRole("button", { name: "Apply" });
+    await user.type(promoInput, "DISCOUNT10");
+    await user.click(applyButton);
+    expect(screen.getByText("Promo discount (10%)")).toBeInTheDocument();
+
+    // 3. Dismiss drawer with Escape key
+    await user.keyboard("{Escape}");
+
+    // Drawer closes
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByText("Your booking")).not.toBeInTheDocument();
+
+    // 4. Focus returns to the exact Rent now trigger for Tool 1
+    expect(rentButton1).toHaveFocus();
+
+    // 5. Open Tool 2 via keyboard
+    rentButton2?.focus();
+    expect(rentButton2).toHaveFocus();
+    await user.keyboard("{Enter}");
+
+    // Dialog opens for Tool 2
+    const dialog2 = screen.getByRole("dialog", { name: /your booking/i });
+    expect(dialog2).toBeInTheDocument();
+    expect(within(dialog2).getByText("Tool 2 Circular Saw")).toBeInTheDocument();
+    expect(within(dialog2).queryByText("Tool 1 Heavy Drill")).not.toBeInTheDocument();
+
+    // 6. Assert fresh booking session (promo from Tool 1 is NOT retained)
+    expect(screen.queryByText("Promo discount (10%)")).not.toBeInTheDocument();
+    const promoInputTool2 = screen.getByPlaceholderText("Have a promo code?");
+    expect(promoInputTool2).toHaveValue("");
+
+    // 7. Dismiss Tool 2 drawer via Escape key
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    // Focus returns to the exact Rent now trigger for Tool 2
+    expect(rentButton2).toHaveFocus();
+  });
 });
 

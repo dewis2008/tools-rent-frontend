@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { BookingDrawer } from "@/components/home/booking-drawer";
 import { FiltersSidebar } from "@/components/home/filters-sidebar";
@@ -19,6 +19,15 @@ export function MarketplaceView({
   totalCount?: number;
 }) {
   const [selectedTool, setSelectedTool] = useState<ToolItem | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+
+  const handleSelectTool = (tool: ToolItem) => {
+    triggerRef.current =
+      typeof document !== "undefined"
+        ? document.getElementById(`rent-trigger-${tool.id}`)
+        : null;
+    setSelectedTool(tool);
+  };
 
   return (
     <div id="catalog" className="mx-auto max-w-[94rem] px-4 py-8 sm:px-6 lg:px-8">
@@ -32,7 +41,7 @@ export function MarketplaceView({
         <div className="lg:col-span-9 xl:col-span-7">
           <ToolCatalogSection
             loadFailed={catalogError}
-            onSelectTool={(tool) => setSelectedTool(tool)}
+            onSelectTool={handleSelectTool}
             tools={initialTools}
             totalCount={totalCount}
           />
@@ -47,6 +56,7 @@ export function MarketplaceView({
 
       <BookingDrawer
         activeTool={selectedTool}
+        finalFocus={triggerRef}
         onOpenChange={(open) => {
           if (!open) setSelectedTool(null);
         }}

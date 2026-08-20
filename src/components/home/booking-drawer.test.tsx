@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -51,5 +52,133 @@ describe("BookingDrawer", () => {
     await user.click(closeButton);
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("triggers onOpenChange(false) when Escape key is pressed", async () => {
+    const onOpenChange = vi.fn();
+    const user = userEvent.setup();
+
+    render(<BookingDrawer activeTool={mockTool} onOpenChange={onOpenChange} />);
+
+    expect(screen.getByRole("dialog", { name: /your booking/i })).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("restores focus to trigger element specified by finalFocus when drawer closes", async () => {
+    const user = userEvent.setup();
+
+    function TestWrapper() {
+      const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
+      const buttonRef = useRef<HTMLButtonElement | null>(null);
+
+      return (
+        <div>
+          <button
+            ref={buttonRef}
+            id="test-trigger"
+            onClick={() => setActiveTool(mockTool)}
+            type="button"
+          >
+            Open Drawer
+          </button>
+          <BookingDrawer
+            activeTool={activeTool}
+            finalFocus={buttonRef}
+            onOpenChange={(open) => {
+              if (!open) setActiveTool(null);
+            }}
+          />
+        </div>
+      );
+    }
+
+    render(<TestWrapper />);
+
+    const triggerButton = screen.getByRole("button", { name: "Open Drawer" });
+    triggerButton.focus();
+    expect(triggerButton).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("dialog", { name: /your booking/i })).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(triggerButton).toHaveFocus();
+  });
+
+  it("restores focus to fallback rent-trigger-{id} element when finalFocus is not explicitly provided", async () => {
+    const user = userEvent.setup();
+
+    function TestFallbackWrapper() {
+      const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
+
+      return (
+        <div>
+          <button
+            id={`rent-trigger-${mockTool.id}`}
+            onClick={() => setActiveTool(mockTool)}
+            type="button"
+          >
+            Rent now
+          </button>
+          <BookingDrawer
+            activeTool={activeTool}
+            onOpenChange={(open) => {
+              if (!open) setActiveTool(null);
+            }}
+          />
+        </div>
+      );
+    }
+
+    render(<TestFallbackWrapper />);
+
+    const rentButton = document.getElementById(`rent-trigger-${mockTool.id}`);
+    expect(rentButton).toBeInTheDocument();
+
+    rentButton?.focus();
+    expect(rentButton).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("dialog", { name: /your booking/i })).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(rentButton).toHaveFocus();
+  });
+
+  it("renders a fresh booking widget session when switching to a different activeTool", async () => {
+    const user = userEvent.setup();
+    const secondTool: ToolItem = {
+      id: "bosch-jigsaw",
+      title: "Bosch Professional Jigsaw",
+      pricePerDay: 22,
+      vendorName: "BuildCraft Supplies",
+    };
+
+    const { rerender } = render(
+      <BookingDrawer activeTool={mockTool} onOpenChange={vi.fn()} />
+    );
+
+    // Apply promo code on first tool
+    const promoInput = screen.getByPlaceholderText("Have a promo code?");
+    const applyButton = screen.getByRole("button", { name: "Apply" });
+    await user.type(promoInput, "SAVE20");
+    await user.click(applyButton);
+    expect(screen.getByText("Promo discount (10%)")).toBeInTheDocument();
+
+    // Rerender with second tool
+    rerender(<BookingDrawer activeTool={secondTool} onOpenChange={vi.fn()} />);
+
+    expect(screen.getByText("Bosch Professional Jigsaw")).toBeInTheDocument();
+    expect(screen.getByText("BuildCraft Supplies")).toBeInTheDocument();
+    expect(screen.queryByText("DeWalt 20V Max Drill")).not.toBeInTheDocument();
+
+    // Promo code and discount from first tool are NOT retained
+    expect(screen.queryByText("Promo discount (10%)")).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Have a promo code?")).toHaveValue("");
   });
 });
