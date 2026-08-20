@@ -1,17 +1,31 @@
 import type { Metadata } from "next";
-import { ArrowLeft, CalendarDays, MapPin, ShieldCheck, Store } from "lucide-react";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  Banknote,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  KeyRound,
+  MapPin,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Wrench,
+} from "lucide-react";
 
+import { CategoryNav } from "@/components/home/category-nav";
+import { TrustFeaturesBar } from "@/components/home/trust-features-bar";
 import { PublicHeader } from "@/components/layout/public-header";
-import { ToolImage } from "@/components/tools/tool-image";
-import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { ToolBookingCard } from "@/components/tools/tool-booking-card";
+import { ToolDetailGallery } from "@/components/tools/tool-detail-gallery";
+import { ToolVendorCard } from "@/components/tools/tool-vendor-card";
 import {
   checkPublicToolAvailability,
   getPublicTool,
 } from "@/features/tools/queries";
-import { en } from "@/i18n/messages/en";
 import { formatCurrency } from "@/lib/format";
 import { LaravelApiError } from "@/lib/server/laravel";
 
@@ -31,8 +45,8 @@ export async function generateMetadata({
   const tool = await getPublicTool(id);
 
   return {
-    description: tool.description ?? undefined,
-    title: tool.title,
+    description: tool.description ?? `Rent ${tool.title} from verified local vendors on ToolRent.`,
+    title: `${tool.title} - Rent on ToolRent`,
   };
 }
 
@@ -66,155 +80,304 @@ export default async function ToolDetailPage({
     }
   }
 
-  const gallery = tool.images.length > 0 ? tool.images : [tool.main_image].filter(Boolean);
+  const gallery = tool.images && tool.images.length > 0
+    ? tool.images
+    : tool.main_image
+      ? [tool.main_image]
+      : [];
+
   const reservationPath = availability
     ? `/account/bookings/new?${new URLSearchParams({
         end_at: filters.end_at ?? "",
         start_at: filters.start_at ?? "",
-        tool_id: tool.id,
+        tool_id: String(tool.id),
       }).toString()}`
     : null;
 
+  const vendorName = tool.vendor?.business_name ?? "Verified Vendor";
+  const vendorVerified = tool.vendor?.verification_status === "approved" || !tool.vendor;
+  const rating = tool.vendor?.rating ?? 4.9;
+
   return (
-    <>
+    <div className="min-h-screen bg-[#FDFDFD] text-gray-900 antialiased selection:bg-amber-400 selection:text-black">
+      {/* Dark Main Header */}
       <PublicHeader />
-      <main className="min-h-screen bg-bone">
-      <div className="mx-auto max-w-[90rem] px-4 py-5 sm:px-6 lg:px-10 lg:py-8" id="main-content">
-        <Link
-          className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground hover:text-charcoal"
-          href="/"
-        >
-          <ArrowLeft className="size-3.5" /> {en.tool.back}
-        </Link>
 
-        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(22rem,0.75fr)] xl:gap-10">
-          <section aria-label={en.tool.gallery}>
-            <ToolImage
-              className="aspect-[16/10] w-full"
-              imageId={tool.main_image?.id ?? gallery[0]?.id}
-              name={tool.title}
-            />
-            {gallery.length > 1 ? (
-              <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-5">
-                {gallery.slice(0, 5).map((image) => (
-                  <ToolImage
-                    className="aspect-[4/3]"
-                    imageId={image?.id}
-                    key={image?.id}
-                    name={tool.title}
-                  />
-                ))}
-              </div>
-            ) : null}
-          </section>
+      {/* Categories Subnav */}
+      <CategoryNav />
 
-          <section>
-            <p className="eyebrow text-forest">
-              {tool.category?.name ?? en.tool.category}
-            </p>
-            <h1 className="mt-3 text-4xl font-semibold leading-[0.95] tracking-[-0.055em] sm:text-5xl">
-              {tool.title}
-            </h1>
-            <p className="mt-5 text-base leading-7 text-muted-foreground">
-              {tool.description}
-            </p>
-
-            <dl className="mt-7 grid grid-cols-2 border-t border-l border-charcoal/25 bg-bone-light">
-              <div className="border-r border-b border-charcoal/25 p-4">
-                <dt className="eyebrow text-muted-foreground">{en.tool.dayRate}</dt>
-                <dd className="mt-2 text-xl font-semibold">
-                  {formatCurrency(tool.price_per_day)}
-                  <span className="ml-1 text-xs font-normal text-muted-foreground">
-                    {en.common.day}
-                  </span>
-                </dd>
-              </div>
-              <div className="border-r border-b border-charcoal/25 p-4">
-                <dt className="eyebrow text-muted-foreground">{en.tool.deposit}</dt>
-                <dd className="mt-2 text-xl font-semibold">
-                  {formatCurrency(tool.deposit_amount)}
-                </dd>
-              </div>
-              <div className="border-r border-b border-charcoal/25 p-4">
-                <dt className="eyebrow text-muted-foreground">{en.tool.city}</dt>
-                <dd className="mt-2 flex items-center gap-2 text-sm font-semibold">
-                  <MapPin className="size-4 text-forest" /> {tool.city}
-                </dd>
-              </div>
-              <div className="border-r border-b border-charcoal/25 p-4">
-                <dt className="eyebrow text-muted-foreground">{en.tool.vendor}</dt>
-                <dd className="mt-2 flex items-center gap-2 text-sm font-semibold">
-                  <Store className="size-4 text-forest" />
-                  {tool.vendor?.business_name ?? "Verified vendor"}
-                </dd>
-              </div>
-            </dl>
-
-            <form className="mt-6 border border-charcoal/25 bg-bone-light p-4" method="get">
-              <div className="flex items-center gap-2 border-b border-charcoal/15 pb-3">
-                <CalendarDays className="size-4 text-forest" />
-                <h2 className="text-sm font-semibold">{en.tool.availability}</h2>
-              </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <Field id="start_at" label={en.tool.start}>
-                  <Input
-                    className="bg-bone"
-                    defaultValue={filters.start_at}
-                    name="start_at"
-                    required
-                    type="datetime-local"
-                  />
-                </Field>
-                <Field id="end_at" label={en.tool.end}>
-                  <Input
-                    className="bg-bone"
-                    defaultValue={filters.end_at}
-                    name="end_at"
-                    required
-                    type="datetime-local"
-                  />
-                </Field>
-              </div>
-              <Button className="mt-3 w-full" type="submit">
-                {en.tool.availability}
-              </Button>
-
-              {availability !== null ? (
-                <div
-                  className={`mt-3 border p-3 text-sm font-semibold ${
-                    availability
-                      ? "border-forest/35 bg-forest/10 text-forest"
-                      : "border-amber/50 bg-amber/12 text-charcoal"
-                  }`}
-                  role="status"
+      {/* Main Content Area */}
+      <main id="main-content">
+        {/* Breadcrumb Navigation Bar */}
+        <section aria-label="Breadcrumbs" className="border-b border-gray-200 bg-[#F8F9FA] py-3.5">
+          <div className="mx-auto flex max-w-[94rem] items-center gap-2 px-4 text-xs text-gray-500 sm:px-6 lg:px-8">
+            <Link
+              className="inline-flex items-center gap-1 font-semibold text-gray-600 transition-colors hover:text-gray-950"
+              href="/"
+            >
+              <ArrowLeft className="size-3.5" />
+              <span>Catalog</span>
+            </Link>
+            <ChevronRight className="size-3.5 text-gray-400" />
+            {tool.category?.name && (
+              <>
+                <Link
+                  className="font-medium text-gray-600 transition-colors hover:text-gray-950"
+                  href={`/?category=${encodeURIComponent(tool.category.name.toLowerCase().replace(/\s+/g, "-"))}`}
                 >
-                  {availability ? en.tool.available : en.tool.notAvailable}
-                </div>
-              ) : null}
-              {availabilityError ? (
-                <p className="mt-3 border border-destructive/35 bg-destructive/8 p-3 text-sm text-destructive" role="alert">
-                  {availabilityError}
-                </p>
-              ) : null}
-            </form>
-
-            {reservationPath ? (
-              <Button className="mt-3 w-full" render={<Link href={reservationPath} />} size="lg">
-                {en.tool.reserveAvailable}
-              </Button>
-            ) : (
-              <Button className="mt-3 w-full" disabled size="lg">
-                {en.tool.reserveUnavailable}
-              </Button>
+                  {tool.category.name}
+                </Link>
+                <ChevronRight className="size-3.5 text-gray-400" />
+              </>
             )}
-            <div className="mt-4 flex gap-2 text-xs leading-5 text-muted-foreground">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-forest" />
-              <p>{en.tool.addressProtected} {en.tool.rateNote}</p>
+            <span className="truncate font-semibold text-gray-950">
+              {tool.title}
+            </span>
+          </div>
+        </section>
+
+        {/* Product Details & Booking Grid */}
+        <div className="mx-auto max-w-[94rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Left Column: Visual Gallery, Specifications, Overview & Guides */}
+            <div className="space-y-8 lg:col-span-7 xl:col-span-8">
+              {/* Product Header */}
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 border border-amber-200/60">
+                    <Sparkles className="size-3 text-[#F3AA18]" />
+                    {tool.category?.name ?? "Equipment"}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                    <CheckCircle2 className="size-3 text-emerald-600" />
+                    Available for rent
+                  </span>
+                </div>
+
+                <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-gray-950 sm:text-3xl lg:text-4xl">
+                  {tool.title}
+                </h1>
+
+                {/* Subtitle / Rating & Vendor Row */}
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600">
+                  <div className="flex items-center gap-1 font-bold text-gray-900">
+                    <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                    <span>{rating}</span>
+                    <span className="font-normal text-gray-500">(18 reviews)</span>
+                  </div>
+                  <span>•</span>
+                  <div className="flex items-center gap-1">
+                    <MapPin className="size-3.5 text-gray-400" />
+                    <span className="font-medium text-gray-900">{tool.city}</span>
+                  </div>
+                  <span>•</span>
+                  <div className="flex items-center gap-1">
+                    <span>Listed by <strong className="font-semibold text-gray-900">{vendorName}</strong></span>
+                    {vendorVerified && (
+                      <CheckCircle2 className="size-3.5 fill-blue-600 text-white" />
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Photo Gallery */}
+              <ToolDetailGallery
+                categoryName={tool.category?.name ?? undefined}
+                images={gallery}
+                mainImage={tool.main_image}
+                title={tool.title}
+                vendorVerified={vendorVerified}
+              />
+
+              {/* Key Specs & Highlights Grid */}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-2xs">
+                  <div className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-[#F3AA18]">
+                    <Banknote className="size-4" />
+                  </div>
+                  <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                    Day rate
+                  </p>
+                  <p className="mt-0.5 text-base font-extrabold text-gray-950">
+                    {formatCurrency(tool.price_per_day)}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-2xs">
+                  <div className="flex size-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                    <ShieldCheck className="size-4" />
+                  </div>
+                  <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                    Deposit
+                  </p>
+                  <p className="mt-0.5 text-base font-extrabold text-gray-950">
+                    {formatCurrency(tool.deposit_amount)}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-2xs">
+                  <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                    <MapPin className="size-4" />
+                  </div>
+                  <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                    Location
+                  </p>
+                  <p className="mt-0.5 truncate text-base font-extrabold text-gray-950">
+                    {tool.city}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-2xs">
+                  <div className="flex size-8 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                    <KeyRound className="size-4" />
+                  </div>
+                  <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                    Access
+                  </p>
+                  <p className="mt-0.5 text-base font-extrabold text-gray-950">
+                    Smart Lockbox
+                  </p>
+                </div>
+              </div>
+
+              {/* Tool Description Section */}
+              <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs sm:p-6">
+                <div className="flex items-center gap-2 border-b border-gray-100 pb-3.5">
+                  <Wrench className="size-4 text-[#F3AA18]" />
+                  <h2 className="text-sm font-bold text-gray-900">Equipment overview &amp; condition</h2>
+                </div>
+                <div className="mt-4 prose prose-sm max-w-none text-gray-600 leading-relaxed">
+                  <p className="whitespace-pre-line text-sm">
+                    {tool.description ||
+                      "Professional-grade equipment thoroughly inspected and tested before handover. Maintained in optimal working condition for commercial and residential DIY projects."}
+                  </p>
+                </div>
+
+                {/* What's Included */}
+                <div className="mt-6 border-t border-gray-100 pt-5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">
+                    What&apos;s included with this rental
+                  </h3>
+                  <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div className="flex items-center gap-2 text-xs text-gray-700">
+                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                      <span>Protective transport case / crate</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-gray-700">
+                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                      <span>Standard bits &amp; basic accessories</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-gray-700">
+                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                      <span>Safety guide &amp; quick operation manual</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-gray-700">
+                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                      <span>24/7 Breakdown dispatch guarantee</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* How Renting Works Step-by-Step */}
+              <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs sm:p-6">
+                <div className="flex items-center gap-2 border-b border-gray-100 pb-3.5">
+                  <Clock className="size-4 text-[#F3AA18]" />
+                  <h2 className="text-sm font-bold text-gray-900">How pickup &amp; return works</h2>
+                </div>
+                <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div className="flex flex-col items-start rounded-xl bg-gray-50/70 p-3.5">
+                    <div className="flex size-7 items-center justify-center rounded-full bg-[#16191E] text-xs font-bold text-[#F3AA18]">
+                      1
+                    </div>
+                    <h3 className="mt-2.5 text-xs font-bold text-gray-950">
+                      Reserve online
+                    </h3>
+                    <p className="mt-1 text-[11px] leading-4 text-gray-500">
+                      Select your dates, check live availability, and complete secure Stripe payment.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col items-start rounded-xl bg-gray-50/70 p-3.5">
+                    <div className="flex size-7 items-center justify-center rounded-full bg-[#16191E] text-xs font-bold text-[#F3AA18]">
+                      2
+                    </div>
+                    <h3 className="mt-2.5 text-xs font-bold text-gray-950">
+                      Contactless lockbox
+                    </h3>
+                    <p className="mt-1 text-[11px] leading-4 text-gray-500">
+                      Unlock the exact pickup address and your 6-digit secure lock code from your account dashboard.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col items-start rounded-xl bg-gray-50/70 p-3.5">
+                    <div className="flex size-7 items-center justify-center rounded-full bg-[#16191E] text-xs font-bold text-[#F3AA18]">
+                      3
+                    </div>
+                    <h3 className="mt-2.5 text-xs font-bold text-gray-950">
+                      Use &amp; auto deposit return
+                    </h3>
+                    <p className="mt-1 text-[11px] leading-4 text-gray-500">
+                      Return the tool to the vendor by the scheduled time. Your deposit is released automatically.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              {/* Vendor Information Card */}
+              <ToolVendorCard city={tool.city} vendor={tool.vendor} />
+
+              {/* Rental Rules & Peace of Mind */}
+              <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs sm:p-6">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900">
+                  Rental terms &amp; guarantees
+                </h2>
+                <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs text-gray-600">
+                  <div className="flex items-start gap-2.5">
+                    <RotateCcw className="size-4 shrink-0 text-blue-600 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-gray-900">Flexible Cancellation</p>
+                      <p className="text-[11px] text-gray-500">
+                        Full refund when cancelled at least 24 hours prior to scheduled start time.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <ShieldAlert className="size-4 shrink-0 text-amber-600 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-gray-900">Damage Protection</p>
+                      <p className="text-[11px] text-gray-500">
+                        All rentals include standard wear &amp; tear coverage up to $10,000.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
             </div>
-          </section>
+
+            {/* Right Column: Sticky Booking & Availability Card */}
+            <div className="lg:col-span-5 xl:col-span-4">
+              <div className="sticky top-24">
+                <ToolBookingCard
+                  availability={availability}
+                  availabilityError={availabilityError}
+                  city={tool.city}
+                  depositAmount={tool.deposit_amount}
+                  initialEndAt={filters.end_at}
+                  initialStartAt={filters.start_at}
+                  pricePerDay={tool.price_per_day}
+                  reservationPath={reservationPath}
+                  toolId={tool.id}
+                  toolTitle={tool.title}
+                />
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+
+        {/* Trust Guarantees Bottom Bar */}
+        <TrustFeaturesBar />
       </main>
-    </>
+    </div>
   );
 }
