@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { BookingWidget } from "@/components/home/booking-widget";
+import { BookingDrawer } from "@/components/home/booking-drawer";
 import { FiltersSidebar } from "@/components/home/filters-sidebar";
 import { MapWidget } from "@/components/home/map-widget";
 import { ToolCatalogSection } from "@/components/home/tool-catalog-section";
@@ -18,9 +18,7 @@ export function MarketplaceView({
   initialTools?: ToolItem[];
   totalCount?: number;
 }) {
-  const [selectedToolId, setSelectedToolId] = useState(initialTools[0]?.id);
-  const selectedTool =
-    initialTools.find((tool) => tool.id === selectedToolId) ?? initialTools[0];
+  const [selectedTool, setSelectedTool] = useState<ToolItem | null>(null);
 
   return (
     <div id="catalog" className="mx-auto max-w-[94rem] px-4 py-8 sm:px-6 lg:px-8">
@@ -34,25 +32,25 @@ export function MarketplaceView({
         <div className="lg:col-span-9 xl:col-span-7">
           <ToolCatalogSection
             loadFailed={catalogError}
-            onSelectTool={(tool) => setSelectedToolId(tool.id)}
+            onSelectTool={(tool) => setSelectedTool(tool)}
             tools={initialTools}
             totalCount={totalCount}
           />
         </div>
 
-        {/* Right Column: Map, Top Vendors & Booking Widget (approx 3 cols on xl) */}
+        {/* Right Column: Map & Top Vendors (approx 3 cols on xl) */}
         <div className="space-y-6 lg:col-span-12 xl:col-span-3">
           <MapWidget />
           <TopVendorsWidget />
-          {selectedTool ? (
-            <BookingWidget activeTool={selectedTool} />
-          ) : (
-            <div className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-600 shadow-sm">
-              Select a tool to start a booking.
-            </div>
-          )}
         </div>
       </div>
+
+      <BookingDrawer
+        activeTool={selectedTool}
+        onOpenChange={(open) => {
+          if (!open) setSelectedTool(null);
+        }}
+      />
     </div>
   );
 }
