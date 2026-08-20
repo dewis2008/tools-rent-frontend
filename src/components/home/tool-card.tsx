@@ -111,6 +111,7 @@ export function ToolCard({
         {/* Action Button */}
         <div className="mt-3 pt-2">
           <button
+            id={`rent-trigger-${tool.id}`}
             className="w-full rounded-lg bg-[#F3AA18] py-1.5 text-xs font-bold text-gray-950 transition-colors hover:bg-[#d99000] active:scale-[0.98]"
             onClick={() => {
               if (onSelect) onSelect(tool);
