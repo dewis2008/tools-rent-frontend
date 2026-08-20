@@ -34,6 +34,18 @@ export const vendorSchema = z.object({
 const vendorsResponseSchema = paginatedApiResourceSchema(vendorSchema);
 
 export type Vendor = z.infer<typeof vendorSchema>;
+const vendorPayoutStatusSchema = z.object({
+  account_id: z.string().nullable(),
+  account_status: z.string(),
+  transfers_status: z.string(),
+  ready_for_payouts: z.boolean(),
+  pending_payouts: z.number().int().nonnegative().optional(),
+});
+const vendorPayoutStatusResponseSchema = z.object({ data: vendorPayoutStatusSchema });
+const vendorPayoutOnboardingResponseSchema = z.object({
+  data: z.object({ account_id: z.string(), url: z.string().url() }),
+});
+export type VendorPayoutStatus = z.infer<typeof vendorPayoutStatusSchema>;
 export type VendorListParameters = {
   direction?: "asc" | "desc";
   maxRating?: number;
@@ -88,6 +100,28 @@ export async function getMyVendorProfile(): Promise<Vendor | null> {
   }
 
   return parseApiPayload(vendorSchema, payload, "vendor profile");
+}
+
+export async function getMyVendorPayoutStatus(): Promise<VendorPayoutStatus> {
+  const payload = await laravelRequest<unknown>('/api/v1/vendors/me/payouts');
+
+  return parseApiPayload(
+    vendorPayoutStatusResponseSchema,
+    payload,
+    "vendor payout status",
+  ).data;
+}
+
+export async function createVendorPayoutOnboardingLink(): Promise<string> {
+  const payload = await laravelRequest<unknown>('/api/v1/vendors/me/payouts/onboarding-link', {
+    method: "POST",
+  });
+
+  return parseApiPayload(
+    vendorPayoutOnboardingResponseSchema,
+    payload,
+    "vendor payout onboarding link",
+  ).data.url;
 }
 
 export async function getVendor(id: ApiIdentifier): Promise<Vendor> {

@@ -5,20 +5,22 @@ import { useState } from "react";
 import { BookingWidget } from "@/components/home/booking-widget";
 import { FiltersSidebar } from "@/components/home/filters-sidebar";
 import { MapWidget } from "@/components/home/map-widget";
-import { ToolCatalogSection, DEFAULT_TOOLS } from "@/components/home/tool-catalog-section";
+import { ToolCatalogSection } from "@/components/home/tool-catalog-section";
 import type { ToolItem } from "@/components/home/tool-card";
 import { TopVendorsWidget } from "@/components/home/top-vendors-widget";
 
 export function MarketplaceView({
-  initialTools = DEFAULT_TOOLS,
-  totalCount = 238,
+  catalogError = false,
+  initialTools = [],
+  totalCount = 0,
 }: {
+  catalogError?: boolean;
   initialTools?: ToolItem[];
   totalCount?: number;
 }) {
-  const [selectedTool, setSelectedTool] = useState<ToolItem>(
-    initialTools[0] || DEFAULT_TOOLS[0]
-  );
+  const [selectedToolId, setSelectedToolId] = useState(initialTools[0]?.id);
+  const selectedTool =
+    initialTools.find((tool) => tool.id === selectedToolId) ?? initialTools[0];
 
   return (
     <div id="catalog" className="mx-auto max-w-[94rem] px-4 py-8 sm:px-6 lg:px-8">
@@ -31,7 +33,8 @@ export function MarketplaceView({
         {/* Center Column: Tool Catalog Grid (approx 6.5 cols on xl) */}
         <div className="lg:col-span-9 xl:col-span-7">
           <ToolCatalogSection
-            onSelectTool={(tool) => setSelectedTool(tool)}
+            loadFailed={catalogError}
+            onSelectTool={(tool) => setSelectedToolId(tool.id)}
             tools={initialTools}
             totalCount={totalCount}
           />
@@ -41,7 +44,13 @@ export function MarketplaceView({
         <div className="space-y-6 lg:col-span-12 xl:col-span-3">
           <MapWidget />
           <TopVendorsWidget />
-          <BookingWidget activeTool={selectedTool} />
+          {selectedTool ? (
+            <BookingWidget activeTool={selectedTool} />
+          ) : (
+            <div className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-600 shadow-sm">
+              Select a tool to start a booking.
+            </div>
+          )}
         </div>
       </div>
     </div>

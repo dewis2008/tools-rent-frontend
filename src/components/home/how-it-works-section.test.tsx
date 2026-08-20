@@ -40,7 +40,7 @@ describe("HowItWorksSection", () => {
 
     // First FAQ is open by default
     expect(
-      screen.getByText(/When you reserve a tool, a temporary deposit pre-authorization/i)
+      screen.getByText(/The refundable deposit is collected with the rental payment/i)
     ).toBeInTheDocument();
 
     // Click on another FAQ

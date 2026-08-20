@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Booking } from "@/features/bookings/api";
 import {
+  bookingCanCancel,
   customerPickupAddressIsAvailable,
   getCustomerBookingState,
   getCustomerLockCodeState,
@@ -99,5 +100,27 @@ describe("customer booking state", () => {
         },
       }),
     ).toBe("active");
+  });
+
+  it.each(["pending", "paid", "active"] as const)(
+    "allows cancelling a %s booking before its end",
+    (status) => {
+      expect(
+        bookingCanCancel(
+          { ...booking, expires_at: "2026-07-11T10:00:00Z", status },
+          Date.parse("2026-07-11T09:00:00Z"),
+        ),
+      ).toBe(true);
+    },
+  );
+
+  it("rejects completed and ended active bookings", () => {
+    expect(bookingCanCancel({ ...booking, status: "completed" })).toBe(false);
+    expect(
+      bookingCanCancel(
+        { ...booking, status: "active" },
+        Date.parse(booking.end_at),
+      ),
+    ).toBe(false);
   });
 });

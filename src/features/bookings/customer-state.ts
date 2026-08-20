@@ -40,13 +40,22 @@ export function bookingCanCancel(
   booking: Booking,
   now: number = Date.now(),
 ): boolean {
-  const expiresAt = booking.expires_at ? Date.parse(booking.expires_at) : null;
+  if (!["pending", "paid", "active"].includes(booking.status)) return false;
 
-  return (
-    booking.status === "pending" &&
-    (!booking.expires_at ||
-      (expiresAt !== null && Number.isFinite(expiresAt) && expiresAt > now))
-  );
+  if (booking.status === "pending") {
+    const expiresAt = booking.expires_at ? Date.parse(booking.expires_at) : null;
+
+    return (
+      !booking.expires_at ||
+      (expiresAt !== null && Number.isFinite(expiresAt) && expiresAt > now)
+    );
+  }
+
+  if (booking.status !== "active") return true;
+
+  const endAt = Date.parse(booking.end_at);
+
+  return Number.isFinite(endAt) && endAt > now;
 }
 
 export function getCustomerLockCodeState(

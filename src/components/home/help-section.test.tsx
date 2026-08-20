@@ -64,7 +64,7 @@ describe("HelpSection", () => {
 
     // Check that deposit FAQs are displayed
     expect(
-      screen.getByText(/When is my security deposit released\?/i)
+      screen.getByText(/When is my security deposit refunded\?/i)
     ).toBeInTheDocument();
   });
 

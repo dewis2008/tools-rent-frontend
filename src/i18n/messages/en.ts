@@ -233,7 +233,8 @@ export const en = {
     checkoutNote:
       "This reservation remains pending until payment is completed. Pending reservations expire automatically.",
     cancel: "Cancel booking",
-    cancelDescription: "Cancel this pending reservation before its payment deadline.",
+    cancelDescription:
+      "Cancel at least 24 hours before pickup for a full refund, within 24 hours for a 50% refund, or after pickup with no refund.",
     cancelSuccess: "Booking cancelled.",
     cancelUnavailable: "This booking can no longer be cancelled.",
     cancelling: "Cancelling…",
@@ -558,6 +559,15 @@ export const en = {
       businessName: "Business name",
       status: "Verification status",
       viewInventory: "View inventory",
+      payouts: {
+        title: "Rental payouts",
+        setupBody: "Connect your bank account through Stripe before completing rentals so eligible rental earnings can be transferred automatically after completion.",
+        readyBody: "Your Stripe payout account is connected. Eligible rental earnings are initiated after the rental is completed and may take 24–48 business hours to arrive.",
+        notReady: "Payout setup is incomplete. Complete Stripe's hosted onboarding to receive rental earnings.",
+        ready: "Payout account connected",
+        connect: "Connect payout account",
+        connecting: "Opening Stripe…",
+      },
     },
   },
   help: {

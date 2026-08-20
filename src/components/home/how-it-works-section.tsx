@@ -57,9 +57,9 @@ const RENTER_STEPS: StepItem[] = [
     number: "04",
     title: "Do the Job & Return",
     description:
-      "Power through your work with top-tier equipment. Return the gear, and your deposit is released automatically.",
+      "Power through your work with top-tier equipment. Return the gear, and your deposit refund starts automatically after the vendor confirms the return.",
     icon: RotateCcw,
-    highlights: ["Automatic deposit release", "Zero hidden penalty fees", "Simple 1-click extensions"],
+    highlights: ["Automatic deposit refund", "Zero hidden penalty fees", "Simple 1-click extensions"],
   },
 ];
 
@@ -92,7 +92,7 @@ const VENDOR_STEPS: StepItem[] = [
     number: "04",
     title: "Direct Payouts & Protection",
     description:
-      "Receive fast payouts straight to your bank account backed by ToolRent's comprehensive damage guarantee.",
+      "Complete Stripe Connect onboarding, then receive eligible rental earnings automatically after each completed rental, backed by ToolRent's comprehensive damage guarantee.",
     icon: Wallet,
     highlights: ["Up to $10,000 coverage", "Fast direct bank payouts", "Dedicated dispute support"],
   },
@@ -102,7 +102,7 @@ const FAQS = [
   {
     question: "How does the security deposit work?",
     answer:
-      "When you reserve a tool, a temporary deposit pre-authorization is placed on your card. Once the tool is returned in good working condition, the deposit hold is immediately released with no deduction.",
+      "The refundable deposit is collected with the rental payment. Once the tool is returned in good working condition, a deposit refund starts automatically with no deduction.",
   },
   {
     question: "What happens if a tool breaks or malfunctions during use?",
@@ -286,10 +286,10 @@ export function HowItWorksSection({
               </div>
               <div>
                 <h4 className="text-sm font-extrabold text-gray-950">
-                  Instant Deposit Return
+                  Deposit Refund After Completion
                 </h4>
                 <p className="mt-0.5 text-xs text-gray-600">
-                  Automated release as soon as handover is complete.
+                  Automated refund after the vendor confirms the return.
                 </p>
               </div>
             </div>
@@ -333,7 +333,7 @@ export function HowItWorksSection({
                     3
                   </div>
                   <p className="text-xs sm:text-sm text-gray-700">
-                    <strong className="font-semibold text-gray-900">Instant Deposit Release:</strong> Return the gear to the locker/lockbox, lock up, and your card hold is released immediately.
+                    <strong className="font-semibold text-gray-900">Deposit Refund:</strong> Return the gear to the locker/lockbox, and the deposit refund starts after the vendor confirms the return.
                   </p>
                 </div>
               </div>
@@ -364,8 +364,8 @@ export function HowItWorksSection({
                   <span className="font-bold text-emerald-400">100% Verified</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span>Security Deposit Pre-Auth</span>
-                  <span className="font-bold text-white">Auto-Released</span>
+                  <span>Security Deposit Refund</span>
+                  <span className="font-bold text-white">After Completion</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span>Customer Support Coverage</span>
