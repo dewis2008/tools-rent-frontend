@@ -68,12 +68,12 @@ const HELP_TOPICS: HelpTopic[] = [
     id: "deposits",
     title: "Deposits & Payments",
     description:
-      "Understand pre-authorization holds, automated deposit release, and payment methods.",
+      "Understand refundable deposits, completion-time refunds, and payment methods.",
     icon: CreditCard,
     badge: "Billing",
     items: [
-      "How security deposit holds work",
-      "Automated deposit release timeline",
+      "How refundable deposits work",
+      "Completion-time deposit refund timeline",
       "Accepted credit & debit cards",
       "Invoices, receipts, and VAT details",
     ],
@@ -147,9 +147,9 @@ const FAQS: FaqItem[] = [
   {
     category: "deposits",
     categoryLabel: "Deposits & Payments",
-    question: "When is my security deposit released?",
+    question: "When is my security deposit refunded?",
     answer:
-      "The security deposit is placed as a temporary pre-authorization hold on your card at checkout. When the rental period ends and the vendor confirms return of the tool in good order, the hold is automatically and immediately released.",
+      "The security deposit is collected with the rental payment at checkout. When the rental period ends and the vendor confirms return of the tool in good order, the deposit refund starts automatically. Stripe processing times may apply.",
   },
   {
     category: "deposits",
@@ -177,7 +177,7 @@ const FAQS: FaqItem[] = [
     categoryLabel: "Tool Owners & Vendors",
     question: "How and when do vendors receive rental payouts?",
     answer:
-      "Payouts are processed automatically to your connected bank account via Stripe Connect. Funds are initiated immediately after a completed rental handover and typically arrive in your account within 24 to 48 business hours.",
+      "After you complete Stripe Connect onboarding, eligible rental earnings are initiated automatically after a completed rental handover and typically arrive in your connected bank account within 24 to 48 business hours.",
   },
   {
     category: "lockbox",

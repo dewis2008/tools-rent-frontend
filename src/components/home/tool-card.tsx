@@ -2,19 +2,19 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2, Heart, Star } from "lucide-react";
+import { CheckCircle2, Heart, ImageIcon, Star } from "lucide-react";
 import { useState } from "react";
 
 export type ToolItem = {
   id: string;
   title: string;
   pricePerDay: number;
-  image: string;
+  image?: string;
   vendorName: string;
   vendorVerified?: boolean;
-  distance: string;
-  rating: number;
-  reviewCount: number;
+  distance?: string;
+  rating?: number;
+  reviewCount?: number;
   popular?: boolean;
 };
 
@@ -51,17 +51,20 @@ export function ToolCard({
           />
         </button>
 
-        <Link
-          className="relative block size-full"
-          href={`/tools/${tool.id}`}
-        >
-          <Image
-            alt={tool.title}
-            className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
-            fill
-            sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
-            src={tool.image}
-          />
+        <Link className="relative block size-full" href={`/tools/${tool.id}`}>
+          {tool.image ? (
+            <Image
+              alt={tool.title}
+              className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+              fill
+              sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
+              src={tool.image}
+            />
+          ) : (
+            <span className="flex size-full items-center justify-center text-gray-300">
+              <ImageIcon aria-hidden="true" className="size-10" />
+            </span>
+          )}
         </Link>
       </div>
 
@@ -90,17 +93,19 @@ export function ToolCard({
           </div>
 
           {/* Distance & Rating */}
-          <div className="mt-1.5 flex items-center gap-2 text-[11px] text-gray-500">
-            <span className="flex items-center gap-0.5">
-              <Star className="size-3 fill-amber-400 text-amber-400" />
-              {tool.distance} away
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-0.5">
-              <Star className="size-3 fill-amber-400 text-amber-400" />
-              {tool.rating} ({tool.reviewCount})
-            </span>
-          </div>
+          {(tool.distance || tool.rating !== undefined) && (
+            <div className="mt-1.5 flex items-center gap-2 text-[11px] text-gray-500">
+              {tool.distance && <span>{tool.distance} away</span>}
+              {tool.distance && tool.rating !== undefined && <span>•</span>}
+              {tool.rating !== undefined && (
+                <span className="flex items-center gap-0.5">
+                  <Star className="size-3 fill-amber-400 text-amber-400" />
+                  {tool.rating}
+                  {tool.reviewCount !== undefined && ` (${tool.reviewCount})`}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Action Button */}

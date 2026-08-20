@@ -34,6 +34,7 @@ export const paymentSchema = z.object({
   provider_payment_id: z.string().nullish(),
   provider_refund_id: z.string().nullish(),
   refund_attempts: z.number().int().nonnegative(),
+  refund_amount: moneySchema.nullish(),
   status: z.enum([
     "pending",
     "paid",

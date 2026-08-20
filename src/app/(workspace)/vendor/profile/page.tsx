@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 
 import { AccountProfileForm } from "@/components/account/account-profile-form";
 import { requireVendor } from "@/features/auth/queries";
-import { getMyVendorProfile } from "@/features/vendors/api";
+import { getMyVendorPayoutStatus, getMyVendorProfile, type VendorPayoutStatus } from "@/features/vendors/api";
 import { en } from "@/i18n/messages/en";
 
 import { VendorProfileEditForm } from "./vendor-profile-edit-form";
+import { VendorPayoutSettings } from "./vendor-payout-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,13 @@ export default async function VendorProfilePage() {
 
   if (!vendor) {
     redirect("/vendor/onboarding");
+  }
+
+  let payoutStatus: VendorPayoutStatus | null = null;
+  try {
+    payoutStatus = await getMyVendorPayoutStatus();
+  } catch {
+    payoutStatus = null;
   }
 
   const banner =
@@ -93,6 +101,8 @@ export default async function VendorProfilePage() {
             </>
           )}
         </section>
+
+        <VendorPayoutSettings status={payoutStatus} />
       </div>
     </main>
   );

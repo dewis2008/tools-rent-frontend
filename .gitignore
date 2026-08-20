@@ -30,3 +30,6 @@ pnpm-debug.log*
 
 # Deployment metadata
 .vercel/
+
+# Local tooling
+.codex/

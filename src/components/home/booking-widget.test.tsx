@@ -3,10 +3,20 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { BookingWidget } from "@/components/home/booking-widget";
+import type { ToolItem } from "@/components/home/tool-card";
+
+const tool: ToolItem = {
+  id: "dewalt-20v-drill",
+  title: "DeWalt 20V Max Drill",
+  pricePerDay: 18,
+  image: "/images/tools/dewalt-drill.jpg",
+  vendorName: "ToolHub LA",
+  vendorVerified: true,
+};
 
 describe("BookingWidget", () => {
   it("renders selected tool information and initial pricing breakdown", () => {
-    render(<BookingWidget />);
+    render(<BookingWidget activeTool={tool} />);
 
     expect(screen.getByText("Your booking")).toBeInTheDocument();
     expect(screen.getByText("DeWalt 20V Max Drill")).toBeInTheDocument();
@@ -17,7 +27,7 @@ describe("BookingWidget", () => {
 
   it("updates total price when switching between delivery and pickup", async () => {
     const user = userEvent.setup();
-    render(<BookingWidget />);
+    render(<BookingWidget activeTool={tool} />);
 
     const pickupRadio = screen.getByRole("radio", { name: /pickup/i });
     await user.click(pickupRadio);
@@ -28,7 +38,7 @@ describe("BookingWidget", () => {
 
   it("applies promo code discount when promo is submitted", async () => {
     const user = userEvent.setup();
-    render(<BookingWidget />);
+    render(<BookingWidget activeTool={tool} />);
 
     const promoInput = screen.getByPlaceholderText("Have a promo code?");
     const applyButton = screen.getByRole("button", { name: "Apply" });

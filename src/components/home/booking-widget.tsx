@@ -6,6 +6,7 @@ import {
   Calendar,
   CheckCircle2,
   HelpCircle,
+  ImageIcon,
   Lock,
   RotateCcw,
   ShieldCheck,
@@ -20,7 +21,7 @@ export function BookingWidget({
   activeTool,
   onClose,
 }: {
-  activeTool?: ToolItem;
+  activeTool: ToolItem;
   onClose?: () => void;
 }) {
   const [deliveryMethod, setDeliveryMethod] = useState<"delivery" | "pickup">(
@@ -33,17 +34,7 @@ export function BookingWidget({
   const [startDateStr, setStartDateStr] = useState("May 24, 2025");
   const [endDateStr, setEndDateStr] = useState("May 27, 2025");
 
-  const currentTool = activeTool || {
-    id: "dewalt-20v-drill",
-    title: "DeWalt 20V Max Drill",
-    pricePerDay: 18,
-    image: "/images/tools/dewalt-drill.jpg",
-    vendorName: "ToolHub LA",
-    vendorVerified: true,
-    distance: "2.1 mi",
-    rating: 4.9,
-    reviewCount: 320,
-  };
+  const currentTool = activeTool;
 
   // Calculations
   const toolCost = currentTool.pricePerDay * days;
@@ -81,13 +72,19 @@ export function BookingWidget({
       {/* Selected Tool Item */}
       <div className="flex items-center gap-3 border-b border-gray-100 py-3.5">
         <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-gray-50 p-1">
-          <Image
-            alt={currentTool.title}
-            className="object-contain"
-            fill
-            sizes="56px"
-            src={currentTool.image}
-          />
+          {currentTool.image ? (
+            <Image
+              alt={currentTool.title}
+              className="object-contain"
+              fill
+              sizes="56px"
+              src={currentTool.image}
+            />
+          ) : (
+            <span className="flex size-full items-center justify-center text-gray-300">
+              <ImageIcon aria-hidden="true" className="size-6" />
+            </span>
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-xs font-bold text-gray-900">

@@ -16,7 +16,7 @@ const update = vi.mocked(updateBookingStatus);
 const customer = { id: "7" } as Awaited<ReturnType<typeof requireCustomer>>;
 
 function makeBooking(status: string, overrides: Record<string, unknown> = {}) {
-  return { customer_id: "7", expires_at: new Date(Date.now() + 60_000).toISOString(), id: "42", status, ...overrides } as Awaited<ReturnType<typeof getBooking>>;
+  return { customer_id: "7", end_at: new Date(Date.now() + 60_000).toISOString(), expires_at: new Date(Date.now() + 60_000).toISOString(), id: "42", status, ...overrides } as Awaited<ReturnType<typeof getBooking>>;
 }
 
 function apiError(kind: "validation" | "conflict" | "forbidden" | "not_found") {
@@ -40,8 +40,17 @@ describe("cancelBookingAction", () => {
     expect(revalidatePathMock).toHaveBeenCalledWith("/account/bookings/42");
   });
 
-  it.each(["paid", "active", "completed"])("rejects %s bookings", async (status) => {
-    load.mockResolvedValue(makeBooking(status));
+  it("cancels owned paid and active bookings", async () => {
+    for (const status of ["paid", "active"]) {
+      load.mockResolvedValue(makeBooking(status));
+      await expect(cancelBookingAction("42")).resolves.toMatchObject({ ok: true });
+      expect(update).toHaveBeenCalledWith("42", "cancelled");
+      update.mockClear();
+    }
+  });
+
+  it("rejects completed bookings", async () => {
+    load.mockResolvedValue(makeBooking("completed"));
     await expect(cancelBookingAction("42")).resolves.toMatchObject({ ok: false });
     expect(update).not.toHaveBeenCalled();
   });
