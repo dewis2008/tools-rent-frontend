@@ -41,7 +41,7 @@ const sheetVariants = cva(
           "inset-x-0 bottom-0 border-t border-gray-200 data-starting-style:translate-y-full data-ending-style:translate-y-full",
         left: "inset-y-0 left-0 h-full w-3/4 border-r border-gray-200 sm:max-w-sm data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
         right:
-          "inset-y-0 right-0 h-full w-full border-l border-gray-200 sm:max-w-md data-starting-style:translate-x-full data-ending-style:translate-x-full",
+          "inset-y-0 right-0 h-full w-full border-none sm:max-w-md data-starting-style:translate-x-full data-ending-style:translate-x-full",
       },
     },
     defaultVariants: {

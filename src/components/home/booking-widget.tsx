@@ -16,12 +16,15 @@ import {
 import { useState } from "react";
 
 import type { ToolItem } from "@/components/home/tool-card";
+import { cn } from "@/lib/utils";
 
 export function BookingWidget({
   activeTool,
+  className,
   onClose,
 }: {
   activeTool: ToolItem;
+  className?: string;
   onClose?: () => void;
 }) {
   const [deliveryMethod, setDeliveryMethod] = useState<"delivery" | "pickup">(
@@ -53,7 +56,12 @@ export function BookingWidget({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div
+      className={cn(
+        "flex min-h-full w-full flex-col bg-white pl-8 pr-6 pt-6 pb-8 sm:pl-10 sm:pr-8",
+        className
+      )}
+    >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-gray-100 pb-3">
         <h2 className="text-sm font-bold text-gray-900">Your booking</h2>

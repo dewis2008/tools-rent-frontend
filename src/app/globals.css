@@ -119,11 +119,11 @@
   }
 
   html {
-    @apply bg-bone font-sans text-charcoal;
+    @apply bg-[#FDFDFD] font-sans text-charcoal;
   }
 
   body {
-    @apply min-h-screen bg-bone text-charcoal antialiased;
+    @apply min-h-screen bg-[#FDFDFD] text-charcoal antialiased;
   }
 
   button,
@@ -140,6 +140,15 @@
 }
 
 @layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
   .workshop-grid {
     background-image: linear-gradient(
         to right,

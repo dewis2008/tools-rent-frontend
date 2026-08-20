@@ -56,7 +56,7 @@ export function BookingDrawer({
       open={isOpen}
     >
       <SheetContent
-        className="h-full w-full overflow-y-auto border-l border-gray-200 bg-white p-4 sm:max-w-[450px]"
+        className="no-scrollbar h-full w-full overflow-y-auto border-none bg-white p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-w-[480px]"
         finalFocus={resolvedFinalFocus}
         side="right"
       >
