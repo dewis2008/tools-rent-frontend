@@ -22,7 +22,9 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Environment values are validated at their server/client boundaries. See
 `.env.example` for the full contract. Stripe remains optional until checkout is
-rendered.
+rendered. To display the marketplace map, enable the Maps Embed API in Google
+Cloud and set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` to an HTTP-referrer-restricted
+browser key.
 
 ## Frontend structure
 
