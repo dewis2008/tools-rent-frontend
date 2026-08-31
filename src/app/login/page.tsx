@@ -96,7 +96,7 @@ export default async function LoginPage({
               </div>
               <div>
                 <p className="text-xs font-bold text-white">Alex Mercer</p>
-                <p className="text-[11px] text-gray-400">General Contractor · Los Angeles</p>
+                <p className="text-[11px] text-gray-400">General Contractor · Lithuania</p>
               </div>
             </div>
             <div className="flex items-center gap-0.5 text-amber-400">

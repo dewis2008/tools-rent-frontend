@@ -13,6 +13,8 @@ const validInput = {
   city: "Vilnius",
   deposit_amount: "40",
   description: "18V kit with two batteries.",
+  map_latitude: "54.6872",
+  map_longitude: "25.2797",
   price_per_day: "18.50",
   title: "Cordless Hammer Drill",
 };
@@ -85,6 +87,26 @@ describe("toToolCreatePayload", () => {
 
     expect(payload.address).toBeUndefined();
     expect(payload.description).toBeUndefined();
+  });
+
+  it("clears map coordinates when an existing listing is saved without them", () => {
+    const payload = toToolUpdatePayload({
+      ...validInput,
+      map_latitude: "",
+      map_longitude: "",
+    });
+
+    expect(payload.map_latitude).toBeNull();
+    expect(payload.map_longitude).toBeNull();
+  });
+
+  it("requires public map coordinates as a pair", () => {
+    const result = toolFormSchema.safeParse({
+      ...validInput,
+      map_longitude: "",
+    });
+
+    expect(result.success).toBe(false);
   });
 });
 

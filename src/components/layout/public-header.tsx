@@ -5,8 +5,9 @@ import { Wordmark } from "@/components/brand/wordmark";
 import { HeaderUserMenu } from "@/components/layout/header-user-menu";
 import { getOptionalUser } from "@/features/auth/queries";
 
-export async function PublicHeader() {
+export async function PublicHeader({ location }: { location?: string } = {}) {
   const user = await getOptionalUser();
+  const displayedLocation = location?.trim() || "Lithuania";
 
   const partnerLink =
     user?.role === "admin"
@@ -55,7 +56,7 @@ export async function PublicHeader() {
               {/* Location Selector */}
               <div className="flex items-center gap-1.5 px-3 py-1 text-sm font-medium text-gray-700">
                 <MapPin className="size-4 text-gray-500" />
-                <span className="text-xs sm:text-sm">Los Angeles, CA</span>
+                <span className="text-xs sm:text-sm">{displayedLocation}</span>
                 <ChevronDown className="size-3.5 text-gray-400" />
               </div>
 

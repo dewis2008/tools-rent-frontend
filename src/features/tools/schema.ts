@@ -11,9 +11,36 @@ export const toolFormSchema = z.object({
   deposit_amount: z.string().min(1, en.tool.form.minDeposit),
   city: z.string().trim().min(1, en.tool.form.requiredCity).max(100),
   address: z.string().trim().max(255).optional(),
+  map_latitude: z.string().trim().optional().default("").refine(
+    (value) =>
+      value === "" ||
+      (Number.isFinite(Number(value)) && Number(value) >= -90 && Number(value) <= 90),
+    "Enter a valid public latitude.",
+  ),
+  map_longitude: z.string().trim().optional().default("").refine(
+    (value) =>
+      value === "" ||
+      (Number.isFinite(Number(value)) && Number(value) >= -180 && Number(value) <= 180),
+    "Enter a valid public longitude.",
+  ),
+}).superRefine((data, context) => {
+  const latitude = data.map_latitude ?? "";
+  const longitude = data.map_longitude ?? "";
+  if ((latitude === "") === (longitude === "")) return;
+
+  const message = "Enter both public map coordinates or leave both empty.";
+  if (latitude === "") {
+    context.addIssue({ code: "custom", message, path: ["map_latitude"] });
+  }
+  if (longitude === "") {
+    context.addIssue({ code: "custom", message, path: ["map_longitude"] });
+  }
 });
 
-export type ToolFormInput = z.infer<typeof toolFormSchema>;
+export type ToolFormInput = Omit<z.infer<typeof toolFormSchema>, "map_latitude" | "map_longitude"> & {
+  map_latitude?: string;
+  map_longitude?: string;
+};
 export type ToolFormField = keyof ToolFormInput;
 
 export const toolFormFieldNames = [
@@ -24,6 +51,8 @@ export const toolFormFieldNames = [
   "deposit_amount",
   "city",
   "address",
+  "map_latitude",
+  "map_longitude",
 ] as const;
 
 export type ToolFormErrors = Partial<Record<ToolFormField, string>>;
@@ -48,12 +77,22 @@ function cleanOptional(value: string | undefined): string | undefined {
   return trimmed && trimmed.length > 0 ? trimmed : undefined;
 }
 
+function cleanCoordinate(
+  value: string | undefined,
+  emptyValue: number | null | undefined = undefined,
+): number | null | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? Number(trimmed) : emptyValue;
+}
+
 export type ToolCreatePayload = {
   address?: string;
   category_id: ApiIdentifier;
   city: string;
   deposit_amount: number;
   description?: string;
+  map_latitude?: number | null;
+  map_longitude?: number | null;
   price_per_day: number;
   title: string;
   vendor_id: ApiIdentifier;
@@ -69,6 +108,8 @@ export function toToolCreatePayload(
     city: data.city,
     deposit_amount: Number(data.deposit_amount),
     description: cleanOptional(data.description),
+    map_latitude: cleanCoordinate(data.map_latitude),
+    map_longitude: cleanCoordinate(data.map_longitude),
     price_per_day: Number(data.price_per_day),
     title: data.title,
     vendor_id: vendorId,
@@ -84,6 +125,8 @@ export function toToolUpdatePayload(data: ToolFormInput): ToolUpdatePayload {
     city: data.city,
     deposit_amount: Number(data.deposit_amount),
     description: cleanOptional(data.description),
+    map_latitude: cleanCoordinate(data.map_latitude, null),
+    map_longitude: cleanCoordinate(data.map_longitude, null),
     price_per_day: Number(data.price_per_day),
     title: data.title,
   };

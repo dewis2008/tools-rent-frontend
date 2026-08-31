@@ -12,6 +12,9 @@ export type ToolItem = {
   image?: string;
   vendorName: string;
   vendorVerified?: boolean;
+  city?: string;
+  mapLatitude?: number | null;
+  mapLongitude?: number | null;
   distance?: string;
   rating?: number;
   reviewCount?: number;

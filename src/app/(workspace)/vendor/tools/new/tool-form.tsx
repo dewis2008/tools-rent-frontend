@@ -47,6 +47,8 @@ function buildDefaultValues(
     description: values?.description ?? "",
     price_per_day: values?.price_per_day ? String(values.price_per_day) : "",
     title: values?.title ?? "",
+    map_latitude: values?.map_latitude ?? "",
+    map_longitude: values?.map_longitude ?? "",
   };
 }
 
@@ -194,6 +196,24 @@ export function ToolForm({
       >
         <Input {...register("address")} autoComplete="street-address" type="text" />
       </Field>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          error={errors.map_latitude?.message}
+          hint={en.tool.form.mapCoordinatesHint}
+          id="map_latitude"
+          label={en.tool.form.mapLatitude}
+        >
+          <Input {...register("map_latitude")} inputMode="decimal" step="any" type="number" />
+        </Field>
+        <Field
+          error={errors.map_longitude?.message}
+          id="map_longitude"
+          label={en.tool.form.mapLongitude}
+        >
+          <Input {...register("map_longitude")} inputMode="decimal" step="any" type="number" />
+        </Field>
+      </div>
 
       {successMessage ? (
         <p className="border border-forest/30 bg-forest/8 p-3 text-xs text-forest" role="status">

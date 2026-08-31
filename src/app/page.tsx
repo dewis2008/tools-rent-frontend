@@ -64,6 +64,9 @@ export default async function HomePage({
         : undefined,
       vendorName: tool.vendor?.business_name ?? "Independent vendor",
       vendorVerified: tool.vendor?.verification_status === "approved",
+      city: tool.city,
+      mapLatitude: tool.map_latitude,
+      mapLongitude: tool.map_longitude,
       rating: tool.vendor?.rating ?? undefined,
     }));
     totalCount = result.pagination.total;
@@ -74,7 +77,7 @@ export default async function HomePage({
   return (
     <div className="min-h-screen bg-[#FDFDFD] text-gray-900 antialiased selection:bg-amber-400 selection:text-black">
       {/* Dark Main Header */}
-      <PublicHeader />
+      <PublicHeader location={filters.city ?? loadedTools[0]?.city} />
 
       {/* Categories Subnav */}
       <CategoryNav />
@@ -88,6 +91,7 @@ export default async function HomePage({
         <MarketplaceView
           catalogError={catalogError}
           initialTools={loadedTools}
+          location={filters.city}
           totalCount={totalCount}
         />
 
