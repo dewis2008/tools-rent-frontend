@@ -21,4 +21,18 @@ describe("ToolCatalogSection", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
   });
+
+  it("supports a vendor-specific empty state", () => {
+    render(
+      <ToolCatalogSection
+        emptyDescription="This vendor has no active listings."
+        emptyTitle="No tools currently available"
+        tools={[]}
+        totalCount={0}
+      />,
+    );
+
+    expect(screen.getByText("No tools currently available")).toBeInTheDocument();
+    expect(screen.getByText("This vendor has no active listings.")).toBeInTheDocument();
+  });
 });

@@ -8,8 +8,6 @@ import {
   Clock,
   KeyRound,
   MapPin,
-  RotateCcw,
-  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Star,
@@ -94,9 +92,8 @@ export default async function ToolDetailPage({
       }).toString()}`
     : null;
 
-  const vendorName = tool.vendor?.business_name ?? "Verified Vendor";
-  const vendorVerified = tool.vendor?.verification_status === "approved" || !tool.vendor;
-  const rating = tool.vendor?.rating ?? 4.9;
+  const vendorName = tool.vendor?.business_name ?? "Vendor unavailable";
+  const vendorVerified = tool.vendor?.verification_status === "approved";
 
   return (
     <div className="min-h-screen bg-[#FDFDFD] text-gray-900 antialiased selection:bg-amber-400 selection:text-black">
@@ -160,19 +157,34 @@ export default async function ToolDetailPage({
 
                 {/* Subtitle / Rating & Vendor Row */}
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600">
-                  <div className="flex items-center gap-1 font-bold text-gray-900">
-                    <Star className="size-3.5 fill-amber-400 text-amber-400" />
-                    <span>{rating}</span>
-                    <span className="font-normal text-gray-500">(18 reviews)</span>
-                  </div>
-                  <span>•</span>
+                  {tool.vendor?.rating !== null && tool.vendor?.rating !== undefined ? (
+                    <>
+                      <div className="flex items-center gap-1 font-bold text-gray-900">
+                        <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                        <span>{tool.vendor.rating.toFixed(1)}</span>
+                      </div>
+                      <span>•</span>
+                    </>
+                  ) : (
+                    <span className="text-gray-500">No rating yet</span>
+                  )}
                   <div className="flex items-center gap-1">
                     <MapPin className="size-3.5 text-gray-400" />
                     <span className="font-medium text-gray-900">{tool.city}</span>
                   </div>
                   <span>•</span>
                   <div className="flex items-center gap-1">
-                    <span>Listed by <strong className="font-semibold text-gray-900">{vendorName}</strong></span>
+                    <span>Listed by </span>
+                    {tool.vendor ? (
+                      <Link
+                        className="font-semibold text-gray-900 underline-offset-2 hover:underline"
+                        href={`/vendors/${tool.vendor.id}`}
+                      >
+                        {vendorName}
+                      </Link>
+                    ) : (
+                      <strong className="font-semibold text-gray-900">{vendorName}</strong>
+                    )}
                     {vendorVerified && (
                       <CheckCircle2 className="size-3.5 fill-blue-600 text-white" />
                     )}
@@ -249,33 +261,8 @@ export default async function ToolDetailPage({
                 <div className="mt-4 prose prose-sm max-w-none text-gray-600 leading-relaxed">
                   <p className="whitespace-pre-line text-sm">
                     {tool.description ||
-                      "Professional-grade equipment thoroughly inspected and tested before handover. Maintained in optimal working condition for commercial and residential DIY projects."}
+                      "The vendor has not added a description for this tool yet."}
                   </p>
-                </div>
-
-                {/* What's Included */}
-                <div className="mt-6 border-t border-gray-100 pt-5">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">
-                    What&apos;s included with this rental
-                  </h3>
-                  <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    <div className="flex items-center gap-2 text-xs text-gray-700">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                      <span>Protective transport case / crate</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-gray-700">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                      <span>Standard bits &amp; basic accessories</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-gray-700">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                      <span>Safety guide &amp; quick operation manual</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-gray-700">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                      <span>24/7 Breakdown dispatch guarantee</span>
-                    </div>
-                  </div>
                 </div>
               </section>
 
@@ -326,33 +313,6 @@ export default async function ToolDetailPage({
 
               {/* Vendor Information Card */}
               <ToolVendorCard city={tool.city} vendor={tool.vendor} />
-
-              {/* Rental Rules & Peace of Mind */}
-              <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs sm:p-6">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900">
-                  Rental terms &amp; guarantees
-                </h2>
-                <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs text-gray-600">
-                  <div className="flex items-start gap-2.5">
-                    <RotateCcw className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                    <div>
-                      <p className="font-bold text-gray-900">Flexible Cancellation</p>
-                      <p className="text-[11px] text-gray-500">
-                        Full refund when cancelled at least 24 hours prior to scheduled start time.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <ShieldAlert className="size-4 shrink-0 text-amber-600 mt-0.5" />
-                    <div>
-                      <p className="font-bold text-gray-900">Damage Protection</p>
-                      <p className="text-[11px] text-gray-500">
-                        All rentals include standard wear &amp; tear coverage up to $10,000.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </section>
             </div>
 
             {/* Right Column: Sticky Booking & Availability Card */}

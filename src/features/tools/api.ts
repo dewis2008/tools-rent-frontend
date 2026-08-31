@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { getServerEnv } from "@/config/env";
 import { categorySchema } from "@/features/categories/api";
-import { vendorSchema } from "@/features/vendors/api";
+import { vendorSummarySchema } from "@/features/vendors/api";
 import {
   apiIdentifierSchema,
   paginatedApiResourceSchema,
@@ -52,7 +52,7 @@ export const toolSchema = z.object({
   status: z.enum(["pending", "active", "inactive", "rejected"]),
   created_at: z.string().nullish(),
   updated_at: z.string().nullish(),
-  vendor: vendorSchema.nullish(),
+  vendor: vendorSummarySchema.nullish(),
   category: categorySchema.nullish(),
   main_image: toolImageSchema.nullish(),
   images: z.array(toolImageSchema).optional().default([]),
@@ -100,7 +100,7 @@ export type ToolListParameters = {
 
 export async function listTools(
   parameters: ToolListParameters = {},
-  auth: "optional" | "required" = "optional",
+  auth: "none" | "optional" | "required" = "optional",
 ): Promise<Paginated<Tool>> {
   const path = withQuery(getServerEnv().LARAVEL_TOOLS_PATH, {
     category: parameters.category,
@@ -122,7 +122,7 @@ export async function listTools(
 
 export async function getTool(
   id: string,
-  auth: "optional" | "required" = "optional",
+  auth: "none" | "optional" | "required" = "optional",
 ): Promise<Tool> {
   const path = `${getServerEnv().LARAVEL_TOOLS_PATH}/${encodeURIComponent(id)}`;
   const payload = await laravelRequest<unknown>(path, { auth });

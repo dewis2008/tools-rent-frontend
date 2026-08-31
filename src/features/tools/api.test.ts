@@ -46,4 +46,57 @@ describe("toolSchema", () => {
       vendor_id: "2",
     });
   });
+
+  it("keeps nested public vendor data limited to the marketplace summary", () => {
+    const tool = toolSchema.parse({
+      category_id: 4,
+      city: "Vilnius",
+      deposit_amount: "40.00",
+      id: 12,
+      price_per_day: "18.00",
+      status: "active",
+      title: "Cordless Hammer Drill",
+      vendor_id: 2,
+      vendor: {
+        business_name: "Reliable Tool Hire",
+        company_code: "PRIVATE-CODE",
+        id: 2,
+        rating: "4.8",
+        user_id: 7,
+        vat_code: "PRIVATE-VAT",
+        verification_status: "approved",
+      },
+    });
+
+    expect(tool.vendor).toEqual({
+      business_name: "Reliable Tool Hire",
+      id: "2",
+      rating: 4.8,
+      verification_status: "approved",
+    });
+  });
+
+  it.each(["pending", "rejected"] as const)(
+    "accepts %s vendor status for authenticated tool responses",
+    (verification_status) => {
+      expect(
+        toolSchema.parse({
+          category_id: 4,
+          city: "Vilnius",
+          deposit_amount: "40.00",
+          id: 12,
+          price_per_day: "18.00",
+          status: "active",
+          title: "Moderated Tool",
+          vendor_id: 2,
+          vendor: {
+            business_name: "Pending Workshop",
+            id: 2,
+            rating: null,
+            verification_status,
+          },
+        }).vendor?.verification_status,
+      ).toBe(verification_status);
+    },
+  );
 });

@@ -10,6 +10,7 @@ export type ToolItem = {
   title: string;
   pricePerDay: number;
   image?: string;
+  vendorId?: string;
   vendorName: string;
   vendorVerified?: boolean;
   city?: string;
@@ -89,7 +90,16 @@ export function ToolCard({
 
           {/* Vendor */}
           <div className="mt-1 flex items-center gap-1 text-xs text-gray-600">
-            <span className="truncate">{tool.vendorName}</span>
+            {tool.vendorId ? (
+              <Link
+                className="truncate transition-colors hover:text-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+                href={`/vendors/${tool.vendorId}`}
+              >
+                {tool.vendorName}
+              </Link>
+            ) : (
+              <span className="truncate">{tool.vendorName}</span>
+            )}
             {tool.vendorVerified && (
               <CheckCircle2 className="size-3.5 shrink-0 fill-blue-600 text-white" />
             )}
@@ -113,16 +123,23 @@ export function ToolCard({
 
         {/* Action Button */}
         <div className="mt-3 pt-2">
-          <button
-            id={`rent-trigger-${tool.id}`}
-            className="w-full rounded-lg bg-[#F3AA18] py-1.5 text-xs font-bold text-gray-950 transition-colors hover:bg-[#d99000] active:scale-[0.98]"
-            onClick={() => {
-              if (onSelect) onSelect(tool);
-            }}
-            type="button"
-          >
-            Rent now
-          </button>
+          {onSelect ? (
+            <button
+              id={`rent-trigger-${tool.id}`}
+              className="w-full rounded-lg bg-[#F3AA18] py-1.5 text-xs font-bold text-gray-950 transition-colors hover:bg-[#d99000] active:scale-[0.98]"
+              onClick={() => onSelect(tool)}
+              type="button"
+            >
+              Rent now
+            </button>
+          ) : (
+            <Link
+              className="flex w-full items-center justify-center rounded-lg bg-[#F3AA18] py-1.5 text-xs font-bold text-gray-950 transition-colors hover:bg-[#d99000] active:scale-[0.98]"
+              href={`/tools/${tool.id}`}
+            >
+              View tool
+            </Link>
+          )}
         </div>
       </div>
     </article>
