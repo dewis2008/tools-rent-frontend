@@ -12,8 +12,8 @@ export function AdminFilterBar({
   return (
     <form
       className={cn(
-        "mt-5 grid gap-2 border border-charcoal/25 bg-bone-light p-2",
-        className,
+        "mt-6 grid gap-2.5 rounded-xl border border-gray-200 bg-white p-3.5 shadow-2xs items-center",
+        className
       )}
       method="get"
     >
@@ -21,3 +21,4 @@ export function AdminFilterBar({
     </form>
   );
 }
+

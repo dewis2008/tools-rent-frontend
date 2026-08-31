@@ -13,14 +13,15 @@ export default async function AdminCategoriesPage() {
   const categories = await listCategories();
 
   return (
-    <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+    <main className="px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <AdminPageHeader
         count={`${formatNumber(categories.length)} categories`}
         description="Keep catalog classifications concise and usable for the vendor listing workflow."
-        eyebrow="Catalog operations"
+        eyebrow="Catalog Taxonomy"
         title="Categories"
       />
       <CategoryManager categories={categories} />
     </main>
   );
 }
+

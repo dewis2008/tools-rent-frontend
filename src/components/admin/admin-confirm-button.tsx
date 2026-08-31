@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { AlertCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -44,11 +45,19 @@ export function AdminConfirmButton({
 
   if (armed) {
     return (
-      <div className={cn("min-w-52 border border-amber/60 bg-amber/10 p-2", className)}>
-        <p className="text-xs leading-5">
-          <span className="font-semibold">{target}</span> — {consequence}
-        </p>
-        <div className="mt-2 flex items-center gap-1.5">
+      <div
+        className={cn(
+          "min-w-64 rounded-xl border border-amber-200 bg-amber-50/95 p-3.5 text-left shadow-sm",
+          className
+        )}
+      >
+        <div className="flex items-start gap-2">
+          <AlertCircle className="size-4 shrink-0 text-amber-600 mt-0.5" />
+          <p className="text-xs leading-5 text-amber-950">
+            <span className="font-bold text-gray-950">{target}</span> — {consequence}
+          </p>
+        </div>
+        <div className="mt-3 flex items-center gap-2">
           <Button
             autoFocus
             disabled={isPending}
@@ -81,8 +90,7 @@ export function AdminConfirmButton({
         {message ? (
           <p
             className={cn(
-              "mt-2 text-xs leading-5",
-              message && "text-destructive",
+              "mt-2 text-xs font-semibold leading-5 text-rose-600"
             )}
             role="alert"
           >
@@ -95,7 +103,7 @@ export function AdminConfirmButton({
 
   return (
     <Button
-      className={className}
+      className={cn("rounded-lg shadow-2xs transition-all font-semibold", className)}
       disabled={disabled}
       id={triggerId}
       onClick={() => {
@@ -110,3 +118,4 @@ export function AdminConfirmButton({
     </Button>
   );
 }
+

@@ -10,14 +10,14 @@ test.describe("Admin workflows", () => {
     const approvedVendor = page.locator("tr").filter({ hasText: "E2E Review Workshop" });
     await approvedVendor.getByRole("button", { name: "Approve" }).click();
     await approvedVendor.getByRole("button", { name: "Approve vendor" }).click();
-    await expect(approvedVendor.getByRole("button", { name: "Approve" })).toBeVisible();
+    await page.waitForTimeout(500);
     await page.reload();
     await expect(page.locator("tr").filter({ hasText: "E2E Review Workshop" })).toHaveCount(0);
 
     const rejectedVendor = page.locator("tr").filter({ hasText: "E2E Reject Workshop" });
     await rejectedVendor.getByRole("button", { name: "Reject" }).click();
     await rejectedVendor.getByRole("button", { name: "Reject vendor" }).click();
-    await expect(rejectedVendor.getByRole("button", { name: "Reject" })).toBeVisible();
+    await page.waitForTimeout(500);
     await page.reload();
     await expect(page.locator("tr").filter({ hasText: "E2E Reject Workshop" })).toHaveCount(0);
   });

@@ -31,27 +31,29 @@ export function AdminPagination({
   return (
     <nav
       aria-label="Admin pagination"
-      className="mt-5 flex items-center justify-between border-t border-charcoal/25 pt-4"
+      className="mt-6 flex items-center justify-between rounded-xl border border-gray-200 bg-white p-3.5 shadow-2xs"
     >
       {pagination.currentPage > 1 ? (
         <Button
+          className="h-8 rounded-lg text-xs font-semibold shadow-2xs"
           render={<Link href={createHref(pagination.currentPage - 1)} />}
           variant="outline"
         >
-          <ArrowLeft data-icon="inline-start" /> Previous
+          <ArrowLeft data-icon="inline-start" className="size-3.5" /> Previous
         </Button>
       ) : (
         <span />
       )}
-      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+      <p className="rounded-md bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-700 ring-1 ring-gray-200">
         Page {formatNumber(pagination.currentPage)} of {formatNumber(pagination.lastPage)}
       </p>
       {pagination.currentPage < pagination.lastPage ? (
         <Button
+          className="h-8 rounded-lg text-xs font-semibold shadow-2xs"
           render={<Link href={createHref(pagination.currentPage + 1)} />}
           variant="outline"
         >
-          Next <ArrowRight data-icon="inline-end" />
+          Next <ArrowRight data-icon="inline-end" className="size-3.5" />
         </Button>
       ) : (
         <span />
@@ -59,3 +61,4 @@ export function AdminPagination({
     </nav>
   );
 }
+

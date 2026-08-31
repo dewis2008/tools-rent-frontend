@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Inbox } from "lucide-react";
 
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -20,18 +21,27 @@ export function AdminTable({
   return (
     <section
       aria-label={label}
-      className="mt-4 overflow-x-auto border border-charcoal/25 bg-bone-light"
+      className="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xs"
     >
       {hasItems ? (
-        <div style={{ minWidth }}>{children}</div>
+        <div className="overflow-x-auto">
+          <div style={{ minWidth }}>{children}</div>
+        </div>
       ) : (
-        <EmptyState description={emptyDescription} title={emptyTitle} />
+        <div className="py-12">
+          <EmptyState
+            description={emptyDescription}
+            icon={<Inbox className="size-8 text-gray-400" />}
+            title={emptyTitle}
+          />
+        </div>
       )}
     </section>
   );
 }
 
 export const adminTableHeadClass =
-  "px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground";
+  "px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-gray-600 bg-gray-50/80 border-b border-gray-200 select-none";
 
-export const adminTableCellClass = "px-3 py-3 align-top";
+export const adminTableCellClass = "px-4 py-4 text-sm text-gray-700 align-middle";
+
