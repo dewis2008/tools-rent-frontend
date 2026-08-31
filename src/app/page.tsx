@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { CategoryNav } from "@/components/home/category-nav";
 import { HeroSection } from "@/components/home/hero-section";
 import { MarketplaceView } from "@/components/home/marketplace-view";
 import type { ToolItem } from "@/components/home/tool-card";
 import { TrustFeaturesBar } from "@/components/home/trust-features-bar";
+import {
+  TopVendorsLoading,
+  TopVendorsWidget,
+} from "@/components/home/top-vendors-widget";
 import { PublicHeader } from "@/components/layout/public-header";
 import { getPublicTools } from "@/features/tools/queries";
 import { toolImageUrl } from "@/features/tools/urls";
@@ -62,6 +67,7 @@ export default async function HomePage({
       image: tool.main_image?.id
         ? toolImageUrl(tool.main_image.id)
         : undefined,
+      vendorId: tool.vendor_id,
       vendorName: tool.vendor?.business_name ?? "Independent vendor",
       vendorVerified: tool.vendor?.verification_status === "approved",
       city: tool.city,
@@ -92,6 +98,11 @@ export default async function HomePage({
           catalogError={catalogError}
           initialTools={loadedTools}
           location={filters.city}
+          topVendors={
+            <Suspense fallback={<TopVendorsLoading />}>
+              <TopVendorsWidget />
+            </Suspense>
+          }
           totalCount={totalCount}
         />
 

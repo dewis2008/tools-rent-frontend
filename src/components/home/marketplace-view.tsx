@@ -1,23 +1,25 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 import { BookingDrawer } from "@/components/home/booking-drawer";
 import { FiltersSidebar } from "@/components/home/filters-sidebar";
 import { MapWidget } from "@/components/home/map-widget";
 import { ToolCatalogSection } from "@/components/home/tool-catalog-section";
 import type { ToolItem } from "@/components/home/tool-card";
-import { TopVendorsWidget } from "@/components/home/top-vendors-widget";
 
 export function MarketplaceView({
   catalogError = false,
   initialTools = [],
   location,
+  topVendors,
   totalCount = 0,
 }: {
   catalogError?: boolean;
   initialTools?: ToolItem[];
   location?: string;
+  topVendors?: ReactNode;
   totalCount?: number;
 }) {
   const [selectedTool, setSelectedTool] = useState<ToolItem | null>(null);
@@ -57,7 +59,7 @@ export function MarketplaceView({
             selectedToolId={selectedTool?.id}
             tools={initialTools}
           />
-          <TopVendorsWidget />
+          {topVendors}
         </div>
       </div>
 

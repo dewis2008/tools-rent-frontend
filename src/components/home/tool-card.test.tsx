@@ -35,4 +35,17 @@ describe("ToolCard", () => {
 
     expect(onSelect).toHaveBeenCalledWith(mockTool);
   });
+
+  it("links the vendor profile and tool detail when no booking drawer is provided", () => {
+    render(<ToolCard tool={{ ...mockTool, vendorId: "vendor-12" }} />);
+
+    expect(screen.getByRole("link", { name: "ToolHub LA" })).toHaveAttribute(
+      "href",
+      "/vendors/vendor-12",
+    );
+    expect(screen.getByRole("link", { name: "View tool" })).toHaveAttribute(
+      "href",
+      "/tools/dewalt-drill-test",
+    );
+  });
 });

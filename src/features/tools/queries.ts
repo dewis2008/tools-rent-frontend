@@ -18,12 +18,12 @@ import {
 } from "@/lib/server/laravel";
 
 export async function getPublicTools(parameters: ToolListParameters = {}) {
-  return listTools(parameters, "optional");
+  return listTools(parameters, "none");
 }
 
 export const getPublicTool = cache(async (id: string) => {
   try {
-    return await getTool(id, "optional");
+    return await getTool(id, "none");
   } catch (error) {
     if (isPolicyDeniedError(error) || isMissingResourceError(error)) {
       notFound();

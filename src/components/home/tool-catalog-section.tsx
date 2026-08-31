@@ -6,11 +6,15 @@ import { Grid, LayoutList } from "lucide-react";
 import { ToolCard, type ToolItem } from "@/components/home/tool-card";
 
 export function ToolCatalogSection({
+  emptyDescription = "No tools are available for the current filters.",
+  emptyTitle = "No tools found",
   loadFailed = false,
   tools = [],
   totalCount = 0,
   onSelectTool,
 }: {
+  emptyDescription?: string;
+  emptyTitle?: string;
   loadFailed?: boolean;
   tools?: ToolItem[];
   totalCount?: number;
@@ -104,12 +108,12 @@ export function ToolCatalogSection({
       ) : (
         <div className="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
           <h2 className="text-base font-bold text-gray-900">
-            {loadFailed ? "Tools are temporarily unavailable" : "No tools found"}
+            {loadFailed ? "Tools are temporarily unavailable" : emptyTitle}
           </h2>
           <p className="mt-2 text-sm text-gray-600" role="status">
             {loadFailed
               ? "We couldn't load the catalog. Please try again shortly."
-              : "No tools are available for the current filters."}
+              : emptyDescription}
           </p>
         </div>
       )}

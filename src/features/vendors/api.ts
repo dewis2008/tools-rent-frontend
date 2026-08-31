@@ -31,9 +31,33 @@ export const vendorSchema = z.object({
   user: userSchema.nullish(),
 });
 
+export const vendorSummarySchema = z.object({
+  id: apiIdentifierSchema,
+  business_name: z.string(),
+  rating: decimalSchema.nullish(),
+  verification_status: z.enum(["pending", "approved", "rejected"]),
+});
+
+export const publicVendorSummarySchema = vendorSummarySchema.extend({
+  verification_status: z.literal("approved"),
+});
+
+export const publicVendorSchema = publicVendorSummarySchema.extend({
+  active_tools_count: z.number().int().nonnegative(),
+});
+
 const vendorsResponseSchema = paginatedApiResourceSchema(vendorSchema);
+const publicVendorsResponseSchema = paginatedApiResourceSchema(
+  publicVendorSchema.extend({ rating: decimalSchema }),
+);
 
 export type Vendor = z.infer<typeof vendorSchema>;
+export type VendorSummary = z.infer<typeof vendorSummarySchema>;
+export type PublicVendorSummary = z.infer<typeof publicVendorSummarySchema>;
+export type PublicVendorProfile = z.infer<typeof publicVendorSchema>;
+export type PublicVendor = z.infer<typeof publicVendorsResponseSchema> extends Paginated<infer Item>
+  ? Item
+  : never;
 const vendorPayoutStatusSchema = z.object({
   account_id: z.string().nullable(),
   account_status: z.string(),
@@ -88,6 +112,31 @@ export async function listVendors(
     payload,
     "vendor profile collection",
   );
+}
+
+export async function listPublicVendors(
+  parameters: Pick<VendorListParameters, "page" | "pageSize"> = {},
+): Promise<Paginated<PublicVendor>> {
+  const path = withQuery(`${getServerEnv().LARAVEL_VENDORS_PATH}/public`, {
+    page: parameters.page,
+    page_size: parameters.pageSize,
+  });
+  const payload = await laravelRequest<unknown>(path, { auth: "none" });
+
+  return parseApiPayload(
+    publicVendorsResponseSchema,
+    payload,
+    "public vendor collection",
+  );
+}
+
+export async function getPublicVendor(
+  id: ApiIdentifier,
+): Promise<PublicVendorProfile> {
+  const path = `${getServerEnv().LARAVEL_VENDORS_PATH}/public/${encodeURIComponent(String(id))}`;
+  const payload = await laravelRequest<unknown>(path, { auth: "none" });
+
+  return parseApiPayload(publicVendorSchema, payload, "public vendor profile");
 }
 
 export async function getMyVendorProfile(): Promise<Vendor | null> {

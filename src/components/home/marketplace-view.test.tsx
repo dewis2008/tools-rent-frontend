@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { MarketplaceView } from "@/components/home/marketplace-view";
+import { TopVendorsCard } from "@/components/home/top-vendors-widget";
 import type { ToolItem } from "@/components/home/tool-card";
 
 const push = vi.fn();
@@ -43,7 +44,25 @@ describe("MarketplaceView", () => {
   });
 
   it("renders map and top vendors widgets without showing booking content initially", () => {
-    render(<MarketplaceView initialTools={mockTools} totalCount={2} />);
+    render(
+      <MarketplaceView
+        initialTools={mockTools}
+        topVendors={
+          <TopVendorsCard
+            vendors={[
+              {
+                active_tools_count: 2,
+                business_name: "Alpha Tools",
+                id: "vendor-1",
+                rating: 4.8,
+                verification_status: "approved",
+              },
+            ]}
+          />
+        }
+        totalCount={2}
+      />,
+    );
 
     expect(screen.getByText("Explore in map")).toBeInTheDocument();
     expect(screen.getByText("Kaunas, Lithuania")).toBeInTheDocument();
