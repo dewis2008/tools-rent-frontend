@@ -15,6 +15,8 @@ describe("toolSchema", () => {
         },
         category_id: 4,
         city: "Vilnius",
+        map_latitude: "54.6872000",
+        map_longitude: "25.2797000",
         created_at: "2026-07-01T08:00:00.000000Z",
         deposit_amount: "40.00",
         description: "18V kit with two batteries.",
@@ -36,6 +38,8 @@ describe("toolSchema", () => {
     ).toMatchObject({
       category_id: "4",
       id: "12",
+      map_latitude: 54.6872,
+      map_longitude: 25.2797,
       main_image: { id: "81", tool_id: "12" },
       price_per_day: 18,
       title: "Cordless Hammer Drill",

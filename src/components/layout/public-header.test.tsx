@@ -75,6 +75,7 @@ describe("PublicHeader", () => {
       "href",
       "/help",
     );
+    expect(screen.getByText("Lithuania")).toBeInTheDocument();
     expect(screen.queryByText("Hi, Alex")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Become a vendor" })).not.toBeInTheDocument();
   });

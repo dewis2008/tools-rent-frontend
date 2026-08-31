@@ -40,6 +40,8 @@ export default async function VendorToolDetailPage({
     address: tool.address ?? "",
     category_id: tool.category_id,
     city: tool.city,
+    map_latitude: tool.map_latitude === null ? "" : String(tool.map_latitude ?? ""),
+    map_longitude: tool.map_longitude === null ? "" : String(tool.map_longitude ?? ""),
     deposit_amount: String(tool.deposit_amount),
     description: tool.description ?? "",
     price_per_day: String(tool.price_per_day),

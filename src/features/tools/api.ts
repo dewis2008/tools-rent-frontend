@@ -19,6 +19,16 @@ const moneySchema = z
   .transform(Number)
   .pipe(z.number().finite().nonnegative());
 
+const latitudeSchema = z
+  .union([z.string(), z.number()])
+  .transform(Number)
+  .pipe(z.number().finite().min(-90).max(90));
+
+const longitudeSchema = z
+  .union([z.string(), z.number()])
+  .transform(Number)
+  .pipe(z.number().finite().min(-180).max(180));
+
 export const toolImageSchema = z.object({
   id: apiIdentifierSchema,
   tool_id: apiIdentifierSchema,
@@ -37,6 +47,8 @@ export const toolSchema = z.object({
   price_per_day: moneySchema,
   deposit_amount: moneySchema,
   city: z.string(),
+  map_latitude: latitudeSchema.nullish(),
+  map_longitude: longitudeSchema.nullish(),
   status: z.enum(["pending", "active", "inactive", "rejected"]),
   created_at: z.string().nullish(),
   updated_at: z.string().nullish(),
@@ -65,6 +77,8 @@ export type CreateToolInput = {
   deposit_amount?: number;
   description?: null | string;
   price_per_day: number;
+  map_latitude?: null | number;
+  map_longitude?: null | number;
   status?: Tool["status"];
   title: string;
   vendor_id: ApiIdentifier;

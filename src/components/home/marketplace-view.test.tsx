@@ -17,6 +17,7 @@ const mockTools: ToolItem[] = [
     id: "tool-1",
     title: "Tool 1 Heavy Drill",
     pricePerDay: 25,
+    city: "Kaunas",
     vendorName: "Alpha Tools",
     vendorVerified: true,
     rating: 4.8,
@@ -26,6 +27,7 @@ const mockTools: ToolItem[] = [
     id: "tool-2",
     title: "Tool 2 Circular Saw",
     pricePerDay: 40,
+    city: "Vilnius",
     vendorName: "Beta Supplies",
     vendorVerified: false,
     rating: 4.5,
@@ -34,10 +36,17 @@ const mockTools: ToolItem[] = [
 ];
 
 describe("MarketplaceView", () => {
+  it("keeps a filtered city on the map when no tools match", () => {
+    render(<MarketplaceView initialTools={[]} location="Kaunas" />);
+
+    expect(screen.getByText("Kaunas, Lithuania")).toBeInTheDocument();
+  });
+
   it("renders map and top vendors widgets without showing booking content initially", () => {
     render(<MarketplaceView initialTools={mockTools} totalCount={2} />);
 
     expect(screen.getByText("Explore in map")).toBeInTheDocument();
+    expect(screen.getByText("Kaunas, Lithuania")).toBeInTheDocument();
     expect(screen.getByText("Top rated vendors")).toBeInTheDocument();
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -59,6 +68,7 @@ describe("MarketplaceView", () => {
 
     const dialog1 = screen.getByRole("dialog", { name: /your booking/i });
     expect(dialog1).toBeInTheDocument();
+    expect(screen.getByText("Kaunas, Lithuania")).toBeInTheDocument();
     expect(within(dialog1).getByText("Your booking")).toBeInTheDocument();
     expect(within(dialog1).getByText("Tool 1 Heavy Drill")).toBeInTheDocument();
     expect(within(dialog1).getByText("Alpha Tools")).toBeInTheDocument();
@@ -75,6 +85,7 @@ describe("MarketplaceView", () => {
 
     const dialog2 = screen.getByRole("dialog", { name: /your booking/i });
     expect(dialog2).toBeInTheDocument();
+    expect(screen.getByText("Vilnius, Lithuania")).toBeInTheDocument();
     expect(within(dialog2).getByText("Your booking")).toBeInTheDocument();
     expect(within(dialog2).getByText("Tool 2 Circular Saw")).toBeInTheDocument();
     expect(within(dialog2).getByText("Beta Supplies")).toBeInTheDocument();
@@ -141,4 +152,3 @@ describe("MarketplaceView", () => {
     expect(rentButton2).toHaveFocus();
   });
 });
-

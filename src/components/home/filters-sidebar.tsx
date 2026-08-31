@@ -3,9 +3,21 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp, Truck } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-export function FiltersSidebar() {
+import {
+  findNearestToolCity,
+  SUPPORTED_CITIES,
+} from "@/components/home/location-utils";
+import type { ToolItem } from "@/components/home/tool-card";
+
+export function FiltersSidebar({
+  initialTools = [],
+  location,
+}: {
+  initialTools?: ToolItem[];
+  location?: string;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [distance, setDistance] = useState(25);
@@ -14,9 +26,54 @@ export function FiltersSidebar() {
   const [availabilityOpen, setAvailabilityOpen] = useState(false);
   const [conditionOpen, setConditionOpen] = useState(false);
   const [deliveryAvailable, setDeliveryAvailable] = useState(true);
+  const [locationStatus, setLocationStatus] = useState<"idle" | "loading" | "error">("idle");
+  const hasRequestedLocation = useRef(false);
 
   const [minPrice, setMinPrice] = useState(searchParams.get("min_price") ?? "10");
   const [maxPrice, setMaxPrice] = useState(searchParams.get("max_price") ?? "200");
+  const displayedLocation =
+    location?.trim() || searchParams.get("city")?.trim() || "Lithuania";
+  const selectedCity = searchParams.get("city")?.trim() ?? "";
+  const cities = Array.from(
+    new Set([
+      ...SUPPORTED_CITIES,
+      ...initialTools.map((tool) => tool.city?.trim()).filter(Boolean),
+    ]),
+  );
+
+  const updateCity = useCallback((city: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (city) params.set("city", city);
+    else params.delete("city");
+    params.delete("page");
+    const query = params.toString();
+    router.replace(query ? `/?${query}` : "/");
+  }, [router, searchParams]);
+
+  const requestLocation = useCallback(() => {
+    if (!navigator.geolocation) {
+      setLocationStatus("error");
+      return;
+    }
+
+    setLocationStatus("loading");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const city = findNearestToolCity(coords.latitude, coords.longitude);
+        updateCity(city);
+        setLocationStatus("idle");
+      },
+      () => setLocationStatus("error"),
+      { maximumAge: 300_000, timeout: 8_000 },
+    );
+  }, [updateCity]);
+
+  useEffect(() => {
+    if (selectedCity || hasRequestedLocation.current) return;
+
+    hasRequestedLocation.current = true;
+    requestLocation();
+  }, [requestLocation, selectedCity]);
 
   const handlePriceApply = () => {
     const params = new URLSearchParams(searchParams.toString());
@@ -58,7 +115,38 @@ export function FiltersSidebar() {
         </button>
         {locationOpen && (
           <div className="mt-2 space-y-2.5">
-            <p className="text-xs text-gray-600">Los Angeles, CA</p>
+            <p className="text-xs text-gray-600">{displayedLocation}</p>
+            {cities.length > 0 && (
+              <label className="block text-xs text-gray-500" htmlFor="city-select">
+                <span className="sr-only">Choose city</span>
+                <select
+                  className="mt-1 w-full rounded-md border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700"
+                  id="city-select"
+                  onChange={(event) => updateCity(event.target.value)}
+                  value={selectedCity}
+                >
+                  <option value="">All cities</option>
+                  {cities.map((city) => (
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button
+              className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline disabled:cursor-wait disabled:opacity-60"
+              disabled={locationStatus === "loading"}
+              onClick={requestLocation}
+              type="button"
+            >
+              {locationStatus === "loading" ? "Finding you…" : "Use my location"}
+            </button>
+            {locationStatus === "error" && (
+              <p className="text-[11px] text-gray-500">
+                Location unavailable. Choose a city manually.
+              </p>
+            )}
             <div className="space-y-1">
               <input
                 aria-label="Distance range"
@@ -70,11 +158,11 @@ export function FiltersSidebar() {
                 value={distance}
               />
               <div className="flex justify-between text-[11px] text-gray-400">
-                <span>5 mi</span>
-                <span>50 mi</span>
+                <span>5 km</span>
+                <span>50 km</span>
               </div>
             </div>
-            <p className="text-xs text-gray-500">Within {distance} miles</p>
+            <p className="text-xs text-gray-500">Within {distance} kilometers</p>
           </div>
         )}
       </div>
