@@ -1,49 +1,68 @@
 # Tools Rent frontend
 
-Tools Rent is a Next.js App Router frontend backed by a Laravel Sanctum API.
+Tools Rent is a marketplace for renting tools. This repository contains the
+Next.js App Router frontend for a Laravel API that uses Sanctum for authentication.
 
-Private reads happen in Server Components through `src/lib/server/laravel.ts`.
-Mutations use Server Actions. The Sanctum bearer token is held in an HTTP-only,
-same-site cookie and is never available to client-side JavaScript. Private tool
-images are streamed through `/api/tool-images/:toolId` so credentials and backend
-URLs are not exposed to the browser.
+- **Marketplace** · Browse tools and vendors, view listings, and check availability.
+- **Customer account** · Reserve tools, pay with Stripe, and view pickup lock codes.
+- **Vendor workspace** · Manage listings, bookings, and pickup lock codes.
+- **Admin workspace** · Manage users, vendor approvals, categories, listing moderation, and refunds.
 
-## Getting started
+## Local development
 
-The frontend defaults to a Laravel API at `http://127.0.0.1:8000`. To use a
-different API origin, copy `.env.example` to `.env.local` and configure the
-Laravel URL. Then run:
+Use Node.js 24 and npm. Start the Laravel backend before opening the frontend.
+From this repository, run these commands on a fresh checkout.
 
 ```bash
+npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). Set `LARAVEL_API_URL` in
+`.env.local` if your backend runs on a different origin. The example uses
+`http://localhost:8000`, and the default without an override is
+`http://127.0.0.1:8000`.
 
-Environment values are validated at their server/client boundaries. See
-`.env.example` for the full contract. Stripe remains optional until checkout is
-rendered. To display the marketplace map, enable the Maps Embed API in Google
-Cloud and set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` to an HTTP-referrer-restricted
-browser key.
+### Environment variables
 
-## Frontend structure
+See [`.env.example`](.env.example) for the full list, including API path overrides.
 
-The interface uses an industrial workshop design system, self-hosted Geist
-fonts, centralized English copy, and Lithuanian regional formatting. The folder
-map and architectural boundaries are documented in
-[`docs/frontend-architecture.md`](docs/frontend-architecture.md).
+| Variable | When to set it |
+| --- | --- |
+| `LARAVEL_API_URL` | To point the frontend server at your Laravel API. Use the origin without an `/api/v1` suffix. |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | To use Stripe checkout. Set a publishable key from the Stripe account configured in Laravel. |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | To display the marketplace map. Enable the Google Maps Embed API and use a browser key restricted by HTTP referrer. |
 
-## Verification
+## Project structure
+
+- [`src/app`](src/app) contains marketplace routes, role-specific workspaces, and Server Actions.
+- [`src/features`](src/features) groups code by domain, including auth, tools, bookings, and payments.
+- [`src/components`](src/components) contains shared UI and layout components.
+
+Server Components use the [server-side Laravel client](src/lib/server/laravel.ts)
+for private reads, and Server Actions handle mutations. An HTTP-only, same-site
+cookie holds the Sanctum token. The frontend serves private tool images through
+`/api/tool-images/:toolId`.
+
+## Checks and production build
 
 ```bash
-npm run lint
-npm run typecheck
-npm run test:unit
-npm run build
+npm run check     # ESLint, TypeScript, and Vitest
+npm run build    # Production build
+npm run start    # Serve the production build
+```
+
+### End-to-end tests
+
+Install the Laravel backend's Composer dependencies and make sure PHP CLI has
+SQLite support. Playwright looks for a Laravel checkout at `../backend` by
+default. Set `LARAVEL_BACKEND_DIR` if the checkout lives elsewhere.
+
+```bash
+npx playwright install chromium
 npm run test:e2e
 ```
 
-Run all static and unit checks together with `npm run check`.
-
-Playwright browser binaries may need to be installed once with
-`npx playwright install chromium` before running end-to-end tests locally.
+The test runner starts the frontend, a Laravel server with a temporary seeded
+SQLite database, and a local Stripe API stub.
